@@ -90,8 +90,13 @@
   #info-main { grid-template-areas: "headline" "photo" "bio" "profile" "skills" "meta"; }
   #info-main .info-left, #info-main .info-right { display: contents; }
   #info-main .info-headline { grid-area: headline; }
-  #info-main .info-photo-wrap { grid-area: photo; max-height: 32dvh; }
-  #info-main .info-photo { object-position: 50% 35%; }
+  #info-main .info-photo-wrap {
+    grid-area: photo;
+    aspect-ratio: auto;
+    height: clamp(12rem, 36dvh, 24rem);
+    max-height: none;
+  }
+  #info-main .info-photo { object-position: 50% 20%; }
   #info-main .info-desc { grid-area: bio; }
   #info-main .profile-site { grid-area: profile; justify-self: start; }
   #info-main .info-skills { grid-area: skills; }

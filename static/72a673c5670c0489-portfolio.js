@@ -59,14 +59,14 @@ window.PORTFOLIO = {
       "Engenharia de software",
       "Front-end de crédito",
       "2020",
-      "assets/images/selecionados/plataforma-comercial.webp"
+      "assets/images/profile/kaue-lima.webp"
     ],
     [
       "Google",
       "Desenvolvimento web",
       "Plataformas de produto",
       "2022",
-      "assets/images/selecionados/solucoes-globais.webp"
+      "assets/images/profile/kaue-lima.webp"
     ],
     [
       "Bradesco",
@@ -88,50 +88,18 @@ window.PORTFOLIO = {
   ],
   "projetos": [
     {
-      "id": "plataforma-comercial",
-      "title": "Plataforma comercial",
-      "category": "Nubank",
-      "year": "2021",
-      "desc": "Aplicação web que reúne operações comerciais e gestão de vendas em um só lugar.",
+      "id": "minoda-contabilidade",
+      "title": "Minoda Contabilidade",
+      "category": "Site institucional",
+      "year": "2026",
+      "desc": "Site de consultoria contábil com serviços de gestão tributária e financeira e contato direto com um consultor.",
       "tags": [
-        "Gestão de vendas"
+        "Desenvolvimento web"
       ],
-      "cover": "assets/images/selecionados/plataforma-comercial.webp",
-      "link": "https://dev011.netlify.app/#projects",
-      "linkLabel": "Ver no Dev011",
-      "data": "2021",
-      "autor": "Kauê Lima",
-      "destaque": true
-    },
-    {
-      "id": "sistema-de-retencao",
-      "title": "Sistema de retenção",
-      "category": "Nubank",
-      "year": "2021",
-      "desc": "Interface para acompanhar a retenção de clientes em uma base de 500 mil usuários.",
-      "tags": [
-        "Retenção de clientes"
-      ],
-      "cover": "assets/images/selecionados/sistema-de-retencao.webp",
-      "link": "https://dev011.netlify.app/#projects",
-      "linkLabel": "Ver no Dev011",
-      "data": "2021",
-      "autor": "Kauê Lima",
-      "destaque": true
-    },
-    {
-      "id": "solucoes-globais",
-      "title": "Soluções globais",
-      "category": "Google",
-      "year": "2022",
-      "desc": "Ecossistema de micro-frontends que permite a times de produto desenvolver e escalar suas interfaces.",
-      "tags": [
-        "Micro-frontends"
-      ],
-      "cover": "assets/images/selecionados/solucoes-globais.webp",
-      "link": "https://dev011.netlify.app/#projects",
-      "linkLabel": "Ver no Dev011",
-      "data": "2022",
+      "cover": "assets/images/selecionados/minoda-contabilidade.webp",
+      "link": "https://minodacontabilidade.com.br/",
+      "linkLabel": "Visitar site",
+      "data": "2026",
       "autor": "Kauê Lima",
       "destaque": true
     },

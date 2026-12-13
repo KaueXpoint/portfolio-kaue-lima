@@ -140,7 +140,7 @@
     }
     .face-cover::after {
       content: ''; position: absolute; inset: 0;
-      background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 35%, rgba(0,0,0,0) 65%, rgba(0,0,0,0.3) 100%);
+      background: linear-gradient(180deg, rgba(0,0,0,0.76) 0%, rgba(0,0,0,0.50) 15%, rgba(0,0,0,0) 42%, rgba(0,0,0,0) 65%, rgba(0,0,0,0.3) 100%);
       pointer-events: none;
     }
     .face-name {
@@ -149,7 +149,7 @@
       font-size: clamp(1.8rem, 3.5vw, 3.5rem);
       font-weight: 300; letter-spacing: -0.02em;
       color: #f0f0f0; line-height: 1.15;
-      text-shadow: 0 2px 30px rgba(0,0,0,0.6);
+      text-shadow: 0 1px 5px rgba(0,0,0,0.8);
       max-width: 80%;
     }
     .layout-left .face-name { top: 2rem; right: 2rem; text-align: right; }

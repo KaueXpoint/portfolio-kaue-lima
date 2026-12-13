@@ -200,10 +200,14 @@
         var num = String(i + 1).padStart(2, '0');
         html += '<div class="counter-num"><span class="dim">/</span> ' + num + '</div>';
       }
+      // Repeat the first number at the seam so the counter never rolls into empty space.
       counterStrip.innerHTML = html;
+      const duplicate = counterStrip.firstElementChild.cloneNode(true);
+      duplicate.setAttribute('aria-hidden', 'true');
+      counterStrip.append(duplicate);
       
       var firstNum = counterStrip.querySelector('.counter-num');
-      if (firstNum) NUM_H = firstNum.offsetHeight;
+      if (firstNum) NUM_H = firstNum.getBoundingClientRect().height;
     }
 
     function updateCounter(angle) {
@@ -269,6 +273,7 @@
     }
 
     function onWheel(e) {
+      if (e.ctrlKey || e.metaKey) return;
       e.preventDefault();
       cancelSnap();
       rawAngle += e.deltaY * 0.22;
@@ -279,21 +284,29 @@
     
     var touchLastY = 0;
     onCubeInput('touchstart', function(e) {
+      if (e.touches.length !== 1) {
+        touchLastY = null;
+        return;
+      }
       touchLastY = e.touches[0].clientY;
       cancelSnap();
     }, { passive: true });
     onCubeInput('touchmove', function(e) {
+      if (touchLastY === null || e.touches.length !== 1 || !e.cancelable) return;
       e.preventDefault();
       var y = e.touches[0].clientY;
       var delta = touchLastY - y;
       touchLastY = y;
       rawAngle += delta * 0.6;
     }, { passive: false });
-    onCubeInput('touchend', function() {
+    function finishTouch() {
+      touchLastY = null;
+      clearTimeout(snapTimer);
       snapTimer = setTimeout(snapToNearest, 120);
-    }, { passive: true });
+    }
+    onCubeInput('touchend', finishTouch, { passive: true });
+    onCubeInput('touchcancel', finishTouch, { passive: true });
 
-    
     var isDragging = false;
     var dragLastY = 0;
     function stopDrag() {
