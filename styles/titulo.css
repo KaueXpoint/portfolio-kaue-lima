@@ -1,3 +1,7 @@
+/* Avoid the browser's tap flash without removing keyboard focus rings. */
+* { -webkit-tap-highlight-color: transparent; }
+::selection { background: #a82715; color: #fff; }
+
 /* The departure label and destination heading share a single landing point. */
 .page-header #page-title, .title-destination {
   position: absolute;
