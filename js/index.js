@@ -4,7 +4,8 @@ const returningThroughHistory = performance.getEntriesByType('navigation')[0]?.t
 const shouldSkipLongIntro = returningThroughHistory || !!sessionStorage.getItem('index-return-fade');
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const mustSkip = shouldSkipLongIntro || prefersReducedMotion;
+const directHero = document.documentElement.classList.contains('direct-hero');
+const mustSkip = directHero || shouldSkipLongIntro || prefersReducedMotion;
 
 if (history.scrollRestoration) {
   history.scrollRestoration = mustSkip ? 'auto' : 'manual';
@@ -91,10 +92,9 @@ function splitIntoChars(el) {
   return inners;
 }
 
-const logoChar = splitIntoChars(pLogo);
-const lukeChars = splitIntoChars(pLuke);
-const baffaitChars = splitIntoChars(pBaffait);
-const allChars = [...lukeChars, ...baffaitChars];
+const logoChar = directHero ? [] : splitIntoChars(pLogo);
+const lukeChars = directHero ? [] : splitIntoChars(pLuke);
+const baffaitChars = directHero ? [] : splitIntoChars(pBaffait);
 const allRevealEls = [...logoChar, ...lukeChars, ...baffaitChars];
 
 
@@ -119,13 +119,13 @@ function layoutNames() {
   pDot.style.left = (dotLeftPx / fs) + 'em';
   pDot.style.top = baselineOffset + 'em';
 }
-layoutNames();
+if (!directHero) layoutNames();
 
 gsap.set(pLogo, { opacity: 1 });
 gsap.set(pLuke, { opacity: 1 });
 gsap.set(pBaffait, { opacity: 1 });
-gsap.set(allRevealEls, { yPercent: 110 });
-gsap.set(pDot, { opacity: 0 });
+if (!directHero) gsap.set(allRevealEls, { yPercent: 110 });
+gsap.set(pDot, { opacity: directHero ? 1 : 0 });
 
 gsap.set([pContent, tPanelRed, tPanelDark], { willChange: 'transform' });
 
@@ -161,9 +161,9 @@ function measureIntroName() {
   };
 }
 
-const master = gsap.timeline({ delay: 0.2 });
+const master = gsap.timeline({ delay: 0.2, paused: mustSkip });
 
-master
+if (!directHero) master
   
   .add(() => {
     layoutNames();
@@ -308,7 +308,7 @@ document.querySelectorAll('.chr-hover[data-chr]').forEach(el => {
 });
 
 const chrHoverTl = gsap.timeline({ paused: true });
-document.querySelectorAll('.chr-hover').forEach((el, elIdx) => {
+if (!directHero) document.querySelectorAll('.chr-hover').forEach((el, elIdx) => {
   el.querySelectorAll('.ch-top').forEach((ch, i) => {
     const pos = elIdx * 0.08 + i * 0.03;
     chrHoverTl.fromTo(ch,
@@ -324,22 +324,22 @@ lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add((time) => lenis.raf(time * 1000));
 gsap.ticker.lagSmoothing(0);
 
-lenis.stop();
-lenis.scrollTo(0, { immediate: true });
+if (!directHero) {
+  lenis.stop();
+  lenis.scrollTo(0, { immediate: true });
+}
 let revealSetupStarted = false;
 
-master.add(() => {
-
-  window.removeEventListener('scroll', _forceScrollTop);
-  if (isMobile) {
-    document.removeEventListener('touchmove', _preventTouchScroll);
-  } else {
-    document.documentElement.style.overflow = '';
+function finishIntro() {
+  if (!directHero) {
+    window.removeEventListener('scroll', _forceScrollTop);
+    if (isMobile) document.removeEventListener('touchmove', _preventTouchScroll);
+    else document.documentElement.style.overflow = '';
+    _forceScrollTop();
+    requestAnimationFrame(_forceScrollTop);
+    lenis.start();
+    lenis.scrollTo(0, { immediate: true });
   }
-  _forceScrollTop();
-  requestAnimationFrame(_forceScrollTop);
-  lenis.start();
-  lenis.scrollTo(0, { immediate: true });
 
   allRevealEls.forEach(ch => { ch.style.willChange = 'auto'; });
   gsap.set([pContent, tPanelRed, tPanelDark], { willChange: 'auto' });
@@ -367,10 +367,23 @@ master.add(() => {
       console.error('setupScrollReveal failed:', err);
     });
   });
-});
+}
 
-if (mustSkip) {
-  master.pause();
+if (directHero) {
+  // The first mobile frame and its links are already visible before JS loads.
+  gsap.set([hero, '#hero-tagline', '#hero-bar', '#hero-line'], { opacity: 1 });
+  gsap.set(['#hero-tagline', '#hero-bar'], { clipPath: 'none' });
+  Promise.allSettled([document.fonts.load('1em Breton'), document.fonts.load('1em other')]).then(() => {
+    document.documentElement.classList.remove('direct-hero');
+    gsap.set(pContent, measureIntroName());
+    finishIntro();
+    requestAnimationFrame(startShader);
+  });
+} else {
+  master.add(finishIntro);
+}
+
+if (mustSkip && !directHero) {
   document.fonts.ready.then(() => {
     master.progress(1);
     if (!shouldSkipLongIntro) {
@@ -418,6 +431,14 @@ async function setupScrollReveal() {
   let pendingImage;
   let settleTimer;
   let lastTile = -1;
+  // The first 30% of the hero scroll is the lead-in for loading the sprite.
+  function loadSequence() {
+    if (prefersReducedMotion) return loadDetail();
+    if (!preview.src) {
+      preview.decoding = 'async';
+      preview.src = canvas.width <= canvas.height ? 'assets/optimized/sequence.webp' : sequencePath + 'motion.webp';
+    }
+  }
 
   function paint(image, x, y, width, height) {
     const scale = Math.max(canvas.width / width, canvas.height / height);
@@ -482,15 +503,22 @@ async function setupScrollReveal() {
     const dpr = isSlowHardware ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(revealWrap.clientWidth * dpr);
     canvas.height = Math.round(revealWrap.clientHeight * dpr);
+    if (canvas.width > canvas.height && preview.src.endsWith('/optimized/sequence.webp')) {
+      preview.src = sequencePath + 'motion.webp';
+    }
     lastTile = -1;
     paintPreview();
   }
 
   preview.onload = paintPreview;
   preview.onerror = loadDetail;
-  if (prefersReducedMotion) loadDetail();
-  else preview.src = sequencePath + 'motion.webp';
   resizeCanvas();
+  if (scrollY > 0) loadSequence();
+  else {
+    for (const event of ['touchstart', 'wheel', 'scroll']) {
+      window.addEventListener(event, loadSequence, {once: true, passive: true});
+    }
+  }
   new ResizeObserver(resizeCanvas).observe(revealWrap);
 
   let namePosition = measureIntroName();
@@ -531,7 +559,13 @@ async function setupScrollReveal() {
   // Use the same scrubbed clock for the canvas and its scale. The intact
   // sculpture fills the viewport for a section of scroll in either direction.
   const playhead = { frame: lastFrame };
-  const paintFrame = () => selectFrame(Math.round(playhead.frame));
+  const backdrop = document.getElementById('hero-canvas');
+  const paintFrame = () => {
+    // The fully expanded statue covers the shader. Resume it on reverse scroll.
+    const covered = scrollTl.time() >= fullWidth;
+    if (backdrop.hidden !== covered) backdrop.hidden = covered;
+    selectFrame(Math.round(playhead.frame));
+  };
   scrollTl.fromTo(playhead, { frame: lastFrame }, { frame: 155, duration: fullWidth - revealStart, ease: 'none' }, revealStart);
   scrollTl.to(playhead, { frame: firstFrame, duration: assembled - fullWidth, ease: 'power1.out' }, fullWidth);
   scrollTl.to(playhead, { frame: 155, duration: breakup - assembled, ease: 'power1.in' }, assembled);
@@ -586,6 +620,8 @@ async function setupScrollReveal() {
   });
 
   
+  // Yield after the hero. Avoid initializing every animation in a single frame.
+  if (!location.hash && !returningThroughHistory) await new Promise(requestAnimationFrame);
   setupAboutSection();
 }
 
@@ -660,7 +696,7 @@ function setupAboutSection() {
     
     tl.fromTo(photo, { y: '-50%' }, { y: '50%', ease: 'none' }, 0);
     
-    tl.fromTo(photo, { opacity: 0, filter: 'blur(20px)' }, { opacity: 1, filter: 'blur(0px)', ease: 'none', duration: 0.3 }, 0);
+    tl.fromTo(photo, { opacity: 0, ...(isMobile ? {} : { filter: 'blur(20px)' }) }, { opacity: 1, ...(isMobile ? {} : { filter: 'blur(0px)' }), ease: 'none', duration: 0.3 }, 0);
   }
   // The portrait has a reserved aspect ratio. Register its motion before
   // the first scroll even if the image is still downloading.
@@ -759,6 +795,7 @@ function setupProjectsSection() {
   const creditEl = document.getElementById('proj-date');
   const preview = document.getElementById('proj-preview');
   let currentIdx = -1;
+  let _projectsVisible = false;
   gsap.set(card, { opacity: 0 });
 
   
@@ -777,9 +814,6 @@ function setupProjectsSection() {
   const itemQuickX = [...items].map(item =>
     gsap.quickTo(item, 'x', { duration: 0.6, ease: 'power2.out' })
   );
-  let _projectsVisible = false;
-
-  
   items.forEach((item, i) => {
     item.addEventListener('click', () => {
       if (item.classList.contains('active')) {
@@ -1005,7 +1039,13 @@ function setupProjectsSection() {
         }
       });
     }
-    buildSlices();
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        buildSlices();
+      }
+    }, { rootMargin: '100% 0px' });
+    observer.observe(pin);
     const count = cgImgs.length;
 
     
@@ -1086,12 +1126,13 @@ function setupProjectsSection() {
       start: 'top top',
       end: 'bottom bottom',
       pin: '#circle-gallery-pin',
-      onRefreshInit: buildSlices,
+      onRefreshInit: () => { if (vw) buildSlices(); },
       onRefresh: renderGallery,
       onUpdate: renderGallery
     });
     function renderGallery(self) {
       var progress = self.progress;
+      if (progress && !vw) buildSlices();
 
       cgImgs.forEach(function (img, i) {
         var imgT = progress * totalRange - i * stagger;
@@ -1152,6 +1193,7 @@ function setupProjectsSection() {
     }
 
     return () => {
+      observer.disconnect();
       pin.replaceChildren(...original);
       cgPhrase.replaceWith(cleanPhrase);
     };
@@ -1261,7 +1303,19 @@ function setupProjectsSection() {
   
   setupSpecialties();
 
-  ; (function () {
+  // Fixed overlays intersect the viewport even when hidden. Observe their
+  // in-flow sections instead, leaving time to prepare the scroll effects.
+  function prepareNear(id, prepare) {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      prepare();
+      ScrollTrigger.refresh();
+    }, { rootMargin: '200% 0px' });
+    observer.observe(document.getElementById(id));
+  }
+
+  prepareNear('contact', function () {
     var blobWrap = document.getElementById('contact-blob-wrap');
     var blob = document.getElementById('contact-blob');
     var title = document.getElementById('contact-title');
@@ -1377,11 +1431,9 @@ function setupProjectsSection() {
     gsap.set(dispo2, { yPercent: -50, y: frameY, opacity: 1, clipPath: 'inset(0% 0 0% 0)' });
     tl.to(dispo2, { y: frameYEnd, duration: frameDur, ease: 'none' }, pairStart);
     tl.to(dispo2, { opacity: 0, clipPath: 'inset(100% 0 0% 0)', duration: 0.15, ease: 'power2.in' }, pairStart + 0.45);
-  })();
+  });
 
-  
-  ; (function () {
-    
+  prepareNear('footer-transition', function () {
     var POOL_EMPTY = ' ';
     var POOLS = [
       ' ',
@@ -1541,24 +1593,9 @@ function setupProjectsSection() {
       img.src = src;
     }
 
-    const footer = document.getElementById('footer');
-    const loadFooterArt = () => {
-      loadAndRender('assets/images/footer/left.png', 'ascii-left', 80);
-      loadAndRender('assets/images/footer/right.png', 'ascii-right', 80);
-    };
-    if ('IntersectionObserver' in window && footer) {
-      const observer = new IntersectionObserver(entries => {
-        if (entries.some(entry => entry.isIntersecting)) {
-          observer.disconnect();
-          loadFooterArt();
-        }
-      }, { rootMargin: '100% 0px' });
-      observer.observe(footer);
-    } else {
-      loadFooterArt();
-    }
+    loadAndRender('assets/optimized/left.webp', 'ascii-left', 80);
+    loadAndRender('assets/optimized/right.webp', 'ascii-right', 80);
 
-    
     var asciiLeftWrap = document.querySelector('.footer-ascii.left');
     var asciiRightWrap = document.querySelector('.footer-ascii.right');
     if (asciiLeftWrap && asciiRightWrap) {
@@ -1598,7 +1635,7 @@ function setupProjectsSection() {
       my = (e.clientY / window.innerHeight - 0.5) * 2;
     });
     function parallaxLoop() {
-      if (!footerVisible) return;
+      if (isMobile || !footerVisible || prefersReducedMotion) return;
       sx += (mx - sx) * 0.05;
       sy += (my - sy) * 0.05;
       var lx = Math.min(0, sx * -15 - 15);
@@ -1773,9 +1810,8 @@ function setupProjectsSection() {
       { clipPath: 'inset(0 0 100% 0)', duration: 0.25, ease: 'power2.in' },
       0
     );
-  })();
+  });
 
-  
   const PROJECTS = Object.fromEntries(window.PORTFOLIO.projetos.map(project => [project.id, project]));
 
   const detailEl = document.getElementById('project-detail');
@@ -2175,7 +2211,7 @@ window.addEventListener('pageshow', handleIndexPageShow);
 
 document.addEventListener('visibilitychange', function () {
   if (document.hidden) return;
-  if (master && master.progress() < 1) master.progress(1);
+  if (!directHero && master.progress() < 1) master.progress(1);
 });
 
 let _isPageTransitioning = false;

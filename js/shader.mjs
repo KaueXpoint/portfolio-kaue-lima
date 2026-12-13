@@ -185,6 +185,7 @@ export async function startScene(containerId) {
   const noise = new Image();
   noise.src = 'assets/live-ink/noise.png';
   await noise.decode();
+  const parallel = gl.getExtension('KHR_parallel_shader_compile');
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
     const shader = gl.createShader(type);
@@ -194,6 +195,9 @@ export async function startScene(containerId) {
     gl.deleteShader(shader);
   }
   gl.linkProgram(program);
+  while (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+    await new Promise(requestAnimationFrame);
+  }
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
   const uniform = name => gl.getUniformLocation(program, name);
@@ -211,15 +215,22 @@ export async function startScene(containerId) {
   const clock = uniform('u_time'), pointer = uniform('pointer'), aspect = uniform('aspect');
   let time = cfg.time, x = .5, y = .5, tx = x, ty = y, pressure = 0, active = 0;
   let visible = false, last = 0, id = 0;
+  let pending;
   function paint() {
     gl.uniform1f(clock, time);
     gl.uniform3f(pointer, x, y, pressure);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (pending) gl.deleteSync(pending);
+    pending = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
   }
+  const compact = matchMedia('(max-width: 768px), (pointer: coarse)');
+  let pixelScale = 1, slowFrames = 0;
   function layout() {
     const w = container.clientWidth, h = container.clientHeight;
     if (!w || !h) return;
-    const ratio = Math.min(devicePixelRatio, 1.65, Math.sqrt(1500000 / (w*h)));
+    // Soft gradients do not need a full Retina backing buffer.
+    const budget = compact.matches ? 300000 : 1100000;
+    const ratio = pixelScale * Math.min(devicePixelRatio, 1.5, Math.sqrt(budget / (w*h)));
     canvas.width = Math.round(w*ratio);
     canvas.height = Math.round(h*ratio);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -228,8 +239,17 @@ export async function startScene(containerId) {
   }
   function frame(now) {
     id = requestAnimationFrame(frame);
-    if (last && now - last < 15) return;
-    const dt = last ? Math.min((now-last)/1000, .08) : 0;
+    if (last && now - last < (compact.matches && !active ? 32 : 15)) return;
+    // Never queue another expensive draw behind a frame still on the GPU.
+    if (pending && gl.clientWaitSync(pending, 0, 0) === gl.TIMEOUT_EXPIRED) return;
+    if (last && now-last > 62) {
+      if (++slowFrames === 4 && pixelScale > .5) {
+        pixelScale *= .75;
+        layout();
+        slowFrames = 0;
+      }
+    } else slowFrames = 0;
+    const dt = last ? Math.min((now-last)/1000, .15) : 0;
     last = now;
     time += dt*cfg.speed;
     const smooth = 1-Math.exp(-dt*6);
@@ -242,7 +262,7 @@ export async function startScene(containerId) {
     cancelAnimationFrame(id);
     last = 0;
     canvas.hidden = reduced.matches;
-    if (visible && !document.hidden && !canvas.hidden) id = requestAnimationFrame(frame);
+    if (visible && !container.hidden && !document.hidden && !canvas.hidden) id = requestAnimationFrame(frame);
     else active = 0;
   }
   function point(e) {
@@ -277,7 +297,7 @@ export async function startScene(containerId) {
     events.abort();
     canvas.remove();
   }, {once: true});
-  layout();
+  if (container.clientWidth) layout();
   container.append(canvas);
   resize.observe(container);
   observer.observe(container);

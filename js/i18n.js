@@ -29,11 +29,11 @@
   }
 
   function setText(selector, text) {
-    document.querySelectorAll(selector).forEach(el => { el.textContent = text; });
+    document.querySelectorAll(selector).forEach(el => { if (el.textContent !== text) el.textContent = text; });
   }
 
   function setRichText(selector, html) {
-    document.querySelectorAll(selector).forEach(el => { el.innerHTML = html; });
+    document.querySelectorAll(selector).forEach(el => { if (el.innerHTML !== html) el.innerHTML = html; });
   }
 
   function linkElement(link) {
@@ -67,7 +67,7 @@
   const primaryName = Array.from(p.nome);
   setText('#preloader-logo, .footer-name-luke .first-letter', primaryName[0] || '');
   setText('#preloader-luke', primaryName.slice(1).join(''));
-  setText('#preloader-baffait', p.sobrenome ? ' ' + p.sobrenome : '');
+  setText('#preloader-baffait', p.sobrenome ? '\u00a0' + p.sobrenome : '');
   setText('.footer-name-baffait', p.sobrenome);
   const footerName = document.querySelector('.footer-name-luke');
   if (footerName) footerName.replaceChildren(create('span','first-letter',primaryName[0]), primaryName.slice(1).join(''));
@@ -83,7 +83,7 @@
   setText('[data-profile="response"]', p.email ? 'Por e-mail' : 'Ainda não divulgado');
   setText('[data-profile="contactText"]', contactLinks.length ? 'Para conversar sobre uma ideia ou uma colaboração, escolha um dos canais abaixo.' : 'Os canais de contato desta edição ainda não foram divulgados. Enquanto isso, explore a seleção de projetos e referências.');
   document.querySelectorAll('[data-profile="portrait"]').forEach(img => {
-    img.src = p.imagem;
+    if (img.getAttribute('src') !== p.imagem) img.src = p.imagem;
     img.alt = p.imagemLegenda;
   });
   document.querySelectorAll('[data-links]').forEach(el => {

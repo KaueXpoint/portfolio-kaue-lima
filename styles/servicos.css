@@ -1,6 +1,6 @@
-@font-face { font-family: Breton; src: url('../assets/fonts/Breton.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: Machine; src: url('../assets/fonts/Machine.otf') format('opentype'); font-display: swap; }
-@font-face { font-family: Inter; src: url('../assets/fonts/Inter.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: Breton; src: url('../assets/optimized/Breton.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: Machine; src: url('../assets/optimized/Machine.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: Inter; src: url('../assets/optimized/Inter.woff2') format('woff2'); font-display: swap; }
 * { box-sizing: border-box; margin: 0; }
 body { background: #0a0a0a; color: #f5f7ff; font: 1rem/1.6 Inter,sans-serif; --edge: clamp(1.2rem,4vw,5rem); }
 header, main, footer { padding-inline: var(--edge); }

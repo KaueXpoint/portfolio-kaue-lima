@@ -7,7 +7,7 @@ window.PORTFOLIO = {
   "frase": "De ideias a produtos.",
   "apresentacao": "Transformo <span class=\"other-accent\">ideias complexas</span> em aplicações web que acompanham o crescimento de um negócio.",
   "bio": "Sou desenvolvedor de software e web. Trabalhei com interfaces de crédito no Nubank, plataformas web no Google e engenharia de produtos financeiros no Bradesco.",
-  "imagem": "assets/images/profile/kaue-lima.webp",
+  "imagem": "assets/optimized/portrait.webp",
   "imagemLegenda": "Kauê Lima",
   "cidade": "",
   "disponibilidade": "Consulte por e-mail ou WhatsApp",
@@ -59,21 +59,21 @@ window.PORTFOLIO = {
       "Engenharia de software",
       "Front-end de crédito",
       "2020",
-      "assets/images/profile/kaue-lima.webp"
+      "assets/optimized/portrait.webp"
     ],
     [
       "Google",
       "Desenvolvimento web",
       "Plataformas de produto",
       "2022",
-      "assets/images/profile/kaue-lima.webp"
+      "assets/optimized/portrait.webp"
     ],
     [
       "Bradesco",
       "Engenharia de software",
       "Produtos financeiros",
       "2024",
-      "assets/images/profile/kaue-lima.webp"
+      "assets/optimized/portrait.webp"
     ]
   ],
   "referencias": [

@@ -12,7 +12,7 @@
 
 @font-face {
   font-family: 'Breton';
-  src: url('../assets/fonts/Breton.woff2') format('woff2');
+  src: url('../assets/optimized/Breton.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -20,7 +20,7 @@
 
 @font-face {
   font-family: 'other';
-  src: url('../assets/fonts/Machine.otf') format('opentype');
+  src: url('../assets/optimized/Machine.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -28,7 +28,7 @@
 
 @font-face {
   font-family: 'Zirena';
-  src: url('../assets/fonts/Zirena.woff2') format('woff2');
+  src: url('../assets/optimized/Zirena.woff2') format('woff2');
   font-weight: 800;
   font-style: normal;
   font-display: swap;
@@ -2052,3 +2052,26 @@ a.chr-hover {
 
 .skills-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.5rem; }
 .skills-links a:first-child { color: #96b4ff; text-decoration: underline; text-underline-offset: .3em; }
+
+/* Mobile first paint. Hand positioning to ScrollTrigger after the fonts load. */
+.direct-hero .intro-bg, .direct-hero .transition-panel { display: none; }
+.direct-hero .hero, .direct-hero .hero-tagline,
+.direct-hero .hero-bar, .direct-hero .hero-line { opacity: 1; clip-path: none; }
+.direct-hero .preloader-content {
+  position: absolute; left: 20px; bottom: max(12dvh,80px);
+}
+.direct-hero #preloader-content > * {
+  font-size: calc((100vw - 40px) / 5.05); opacity: 1;
+}
+.direct-hero #preloader-baffait { left: 2.7em; top: -.06em; }
+.direct-hero #preloader-dot { left: 4.83em; top: -.06em; }
+@media (max-width: 768px) {
+  .hero-bar-right a { font: 600 .9rem/1.25 Inter,sans-serif; text-transform: uppercase; }
+  .about-photo { filter: none; }
+}
+@media (max-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .name-layer { animation: name-arrival .55s cubic-bezier(.22,.8,.35,1) both; }
+  .hero-line { animation: line-arrival .7s cubic-bezier(.22,.8,.35,1) both; }
+}
+@keyframes name-arrival { from { transform: translateY(1.5rem); } to { transform: none; } }
+@keyframes line-arrival { from { transform: scaleX(0); } to { transform: none; } }
