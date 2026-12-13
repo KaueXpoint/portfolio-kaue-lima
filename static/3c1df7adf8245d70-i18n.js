@@ -86,8 +86,6 @@
     img.src = p.imagem;
     img.alt = p.imagemLegenda;
   });
-  setText('[data-profile="photoCredit"]', p.imagemLegenda);
-  if (p.imagemLegenda) document.querySelectorAll('[data-profile="photoCredit"]').forEach(el => el.hidden = false);
   document.querySelectorAll('[data-links]').forEach(el => {
     const links = personalLinks.length ? personalLinks : p.referencias;
     renderNav(el, links, el.dataset.links);
@@ -123,7 +121,7 @@
       const item = create('div', 'proj-item', project.title);
       item.dataset.id = project.id;
       item.dataset.img = project.cover;
-      item.dataset.date = project.data || project.year;
+      item.dataset.credit = [project.year, project.autor].filter(Boolean).join(' · ');
       item.tabIndex = 0;
       item.setAttribute('role', 'button');
       item.setAttribute('aria-label', 'Ver ' + project.title);

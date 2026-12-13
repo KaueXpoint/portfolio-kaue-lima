@@ -49,7 +49,7 @@
       face.querySelectorAll('img').forEach(function (img) { img.src = proj.cover; });
       face.querySelector('.face-cover img').alt = proj.title;
       face.querySelector('.face-category').textContent = proj.category;
-      face.querySelector('.face-year').textContent = [proj.year, proj.fonte || proj.autor].filter(Boolean).join(' · ');
+      face.querySelector('.face-year').textContent = [proj.year, proj.autor && 'Responsável: ' + proj.autor].filter(Boolean).join(' · ');
       face.querySelector('.face-desc').textContent = proj.desc;
       var tags = face.querySelector('.face-tags');
       proj.tags.forEach(function (text) {
@@ -462,6 +462,7 @@
       if (!e.persisted) return;
       var overlay = document.getElementById('intro-overlay');
       gsap.killTweensOf(overlay);
+      gsap.set(['#page-title', ...galleryNavigation], { autoAlpha: 1 });
       gsap.set(overlay, { opacity: 0 });
       overlay.style.pointerEvents = 'none';
     });

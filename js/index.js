@@ -145,8 +145,6 @@ function getTotalWidth() {
   return pLogo.offsetWidth + pLuke.offsetWidth + getCharGap() + pBaffait.offsetWidth + pDot.offsetWidth;
 }
 
-let keepIntroNameAnchored = false;
-let nameAnchorRaf = 0;
 
 function getViewportSize() {
 
@@ -161,43 +159,19 @@ function isMobileViewport() {
   return getViewportSize().width <= 768;
 }
 
-let _introSettledXvw = 0;
-
-function placeIntroNameAtBottom() {
+// Keep the same inset after rotating the phone or returning to the top.
+function measureIntroName() {
+  const { width, height } = getViewportSize();
+  const inset = isMobileViewport() ? 20 : 48;
+  const fontSize = parseFloat(getComputedStyle(pLogo).fontSize) * (width - inset * 2) / getTotalWidth();
+  for (const el of [pLogo, pLuke, pBaffait, pDot]) el.style.fontSize = fontSize + 'px';
   layoutNames();
-  const totalW = getTotalWidth();
-  const offsetX = -(totalW / 2 - pLogo.offsetWidth / 2);
-  const offsetX_vw = (offsetX / getViewportSize().width) * 100;
-  _introSettledXvw = offsetX_vw;
-  const newH = pContent.offsetHeight;
-  const vh = getViewportSize().height;
-
-  
-  const bottomPad = isMobileViewport() ? Math.max(vh * 0.12, 80) : 80;
-  const targetBottom = vh - bottomPad;
-  const offsetY = targetBottom - newH / 2 - vh / 2;
-  gsap.set(pContent, { x: `${offsetX_vw}vw`, y: offsetY, transformOrigin: '50% 50%' });
+  const bottomPad = isMobileViewport() ? Math.max(height * 0.12, 80) : 80;
+  return {
+    x: (pLogo.offsetWidth - getTotalWidth()) / 2,
+    y: (height - pContent.offsetHeight) / 2 - bottomPad
+  };
 }
-
-function refreshIntroNameAnchor() {
-  if (!keepIntroNameAnchored) return;
-  if (nameAnchorRaf) cancelAnimationFrame(nameAnchorRaf);
-  nameAnchorRaf = requestAnimationFrame(() => {
-    nameAnchorRaf = 0;
-    placeIntroNameAtBottom();
-  });
-}
-
-function stopIntroNameAnchor() {
-  keepIntroNameAnchored = false;
-  if (nameAnchorRaf) {
-    cancelAnimationFrame(nameAnchorRaf);
-    nameAnchorRaf = 0;
-  }
-  window.removeEventListener('resize', refreshIntroNameAnchor);
-}
-
-window.addEventListener('resize', refreshIntroNameAnchor);
 
 const master = gsap.timeline({ delay: 0.2 });
 
@@ -255,22 +229,10 @@ master
     const targetVisualCenterY = targetBottom - (pContent.offsetHeight * scale / 2);
     const deltaY = targetVisualCenterY - curVisualCenterY;
 
-    const baseFontSize = parseFloat(getComputedStyle(pLogo).fontSize);
-    const newFontSize = baseFontSize * scale;
-
     const applyFinalState = () => {
       pContent.style.visibility = 'hidden';
-      gsap.set(pContent, { scale: 1, x: 0, y: 0 });
-      
-      
       gsap.set(nameLayer, { mixBlendMode: 'difference' });
-      const vwSize = (newFontSize / viewportSize.width) * 100;
-      [pLogo, pLuke, pBaffait, pDot].forEach(el => {
-        el.style.fontSize = `${vwSize}vw`;
-      });
-      void pContent.offsetWidth;
-      placeIntroNameAtBottom();
-      keepIntroNameAnchored = true;
+      gsap.set(pContent, { ...measureIntroName(), scale: 1, transformOrigin: '50% 50%' });
       pContent.style.visibility = 'visible';
     };
 
@@ -435,12 +397,6 @@ if (mustSkip) {
 }
 
 async function setupScrollReveal() {
-  if (nameAnchorRaf) {
-    cancelAnimationFrame(nameAnchorRaf);
-    nameAnchorRaf = 0;
-  }
-
-  
   [pContent, pLogo, pLuke, pBaffait, pDot].forEach(el => gsap.killTweensOf(el));
 
   const revealWrap = document.getElementById('reveal-image-wrap');
@@ -549,13 +505,10 @@ async function setupScrollReveal() {
   resizeCanvas();
   new ResizeObserver(resizeCanvas).observe(revealWrap);
 
-  const introSettledY = Number(gsap.getProperty(pContent, 'y')) || 0;
-  
-  const introXvw = `${_introSettledXvw}vw`;
-
+  let namePosition = measureIntroName();
   const scrollTl = gsap.timeline({ paused: true });
-
-  scrollTl.fromTo(pContent, { x: introXvw, y: introSettledY }, { x: introXvw, y: 0, duration: 0.3, ease: 'none' }, 0);
+  scrollTl.fromTo(pContent, { x: () => namePosition.x, y: () => namePosition.y },
+    { x: () => namePosition.x, y: 0, duration: 0.3, ease: 'none' }, 0);
   scrollTl.fromTo('#hero-tagline', { opacity: 1 }, { opacity: 0, duration: 0.15, ease: 'none' }, 0);
   scrollTl.fromTo('#hero-bar', { opacity: 1 }, { opacity: 0, duration: 0.15, ease: 'none' }, 0);
   scrollTl.fromTo('#hero-line', { opacity: 1 }, { opacity: 0, duration: 0.15, ease: 'none' }, 0);
@@ -569,9 +522,8 @@ async function setupScrollReveal() {
   }, revealStart);
 
   
-  const mobile = isMobileViewport();
-  const exitLeft = mobile ? '-35vw' : '-55vw';
-  const exitRight = mobile ? '35vw' : '55vw';
+  const exitLeft = () => isMobileViewport() ? '-35vw' : '-55vw';
+  const exitRight = () => isMobileViewport() ? '35vw' : '55vw';
   scrollTl.fromTo(pLogo, { x: '0vw', opacity: 1 }, { x: exitLeft, opacity: 0, duration: fullWidth - revealStart, ease: 'none' }, revealStart);
   scrollTl.fromTo(pLuke, { x: '0vw', opacity: 1 }, { x: exitLeft, opacity: 0, duration: fullWidth - revealStart, ease: 'none' }, revealStart);
   scrollTl.fromTo(pBaffait, { x: '0vw', opacity: 1 }, { x: exitRight, opacity: 0, duration: fullWidth - revealStart, ease: 'none' }, revealStart);
@@ -592,7 +544,7 @@ async function setupScrollReveal() {
   // sculpture fills the viewport for a section of scroll in either direction.
   const playhead = { frame: lastFrame };
   const paintFrame = () => selectFrame(Math.round(playhead.frame));
-  scrollTl.to(playhead, { frame: 155, duration: fullWidth - revealStart, ease: 'none' }, revealStart);
+  scrollTl.fromTo(playhead, { frame: lastFrame }, { frame: 155, duration: fullWidth - revealStart, ease: 'none' }, revealStart);
   scrollTl.to(playhead, { frame: firstFrame, duration: assembled - fullWidth, ease: 'power1.out' }, fullWidth);
   scrollTl.to(playhead, { frame: 155, duration: breakup - assembled, ease: 'power1.in' }, assembled);
   scrollTl.to(playhead, { frame: lastFrame, duration: 1 - breakup, ease: 'none' }, breakup);
@@ -602,11 +554,10 @@ async function setupScrollReveal() {
     trigger: '#scroll-wrap',
     start: 'top top',
     end: 'bottom bottom',
-    scrub: prefersReducedMotion ? true : 0.35,
+    scrub: prefersReducedMotion ? true : 0.5,
     animation: scrollTl,
-    onUpdate: self => {
-      if (keepIntroNameAnchored && self.progress > 0.001) stopIntroNameAnchor();
-    },
+    invalidateOnRefresh: true,
+    onRefreshInit: () => { namePosition = measureIntroName(); },
     onLeave: self => self.getTween()?.progress(1),
   });
 
@@ -677,19 +628,9 @@ function setupAboutSection() {
     });
   }
   const aboutSub = document.getElementById('about-sub');
-  const aboutVersion = document.querySelector('.about-version');
-  const aboutIcon = aboutVersion.querySelector('svg');
-  if (aboutIcon) {
-    aboutIcon.classList.add('word');
-  }
   wrapWords(aboutText);
-  wrapWords(aboutVersion);
-
-  if (isMobile) {
-    [...aboutText.querySelectorAll('.word'), ...aboutVersion.querySelectorAll('.word')].forEach(w => { w.style.filter = 'none'; });
-  }
-
-  [...aboutText.querySelectorAll('.word'), ...aboutVersion.querySelectorAll('.word')].forEach(word => {
+  aboutText.querySelectorAll('.word').forEach(word => {
+    if (isMobile) word.style.filter = 'none';
     gsap.to(word, {
       opacity: 1,
       ...(isMobile ? {} : { filter: 'blur(0px)' }),
@@ -733,12 +674,9 @@ function setupAboutSection() {
     
     tl.fromTo(photo, { opacity: 0, filter: 'blur(20px)' }, { opacity: 1, filter: 'blur(0px)', ease: 'none', duration: 0.3 }, 0);
   }
-  if (photo.decode) {
-    photo.decode().then(initPhotoScroll).catch(initPhotoScroll);
-  } else {
-    photo.onload = initPhotoScroll;
-    if (photo.complete) initPhotoScroll();
-  }
+  // The portrait has a reserved aspect ratio. Register its motion before
+  // the first scroll even if the image is still downloading.
+  initPhotoScroll();
 
   setupProjectsSection();
 }
@@ -747,7 +685,7 @@ function setupProjectsSection() {
   const items = document.querySelectorAll('.proj-item');
   const card = document.getElementById('proj-card');
   const cover = document.getElementById('proj-cover');
-  const dateEl = document.getElementById('proj-date');
+  const creditEl = document.getElementById('proj-date');
   const preview = document.getElementById('proj-preview');
   let currentIdx = -1;
   gsap.set(card, { opacity: 0 });
@@ -815,20 +753,23 @@ function setupProjectsSection() {
   onProjectsScroll();
 
   function deactivateAll() {
-    if (currentIdx >= 0) items[currentIdx].classList.remove('active');
+    if (currentIdx === -1) return;
+    gsap.killTweensOf(card, 'opacity');
+    items[currentIdx].classList.remove('active');
     currentIdx = -1;
     gsap.to(card, { opacity: 0, duration: 0.25, ease: 'power2.in' });
   }
 
   function activateProject(i) {
     if (i === currentIdx) return;
+    gsap.killTweensOf(card, 'opacity');
     if (currentIdx >= 0) items[currentIdx].classList.remove('active');
     items[i].classList.add('active');
 
     if (currentIdx === -1) {
       
       cover.src = items[i].dataset.img;
-      dateEl.textContent = items[i].dataset.date;
+      creditEl.textContent = items[i].dataset.credit;
       gsap.to(card, { opacity: 1, duration: 0.4, ease: 'power2.out' });
     } else {
       
@@ -838,7 +779,7 @@ function setupProjectsSection() {
         ease: 'power2.in',
         onComplete: () => {
           cover.src = items[i].dataset.img;
-          dateEl.textContent = items[i].dataset.date;
+          creditEl.textContent = items[i].dataset.credit;
           gsap.to(card, { opacity: 1, duration: 0.3, ease: 'power2.out' });
         },
       });
@@ -942,14 +883,26 @@ function setupProjectsSection() {
   });
 
   
-  ; (function () {
-    if (isMobileViewport()) return; 
-
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-
-    
-    (function buildSlices() {
+  gsap.matchMedia().add('(min-width: 769px)', () => {
+    const pin = document.getElementById('circle-gallery-pin');
+    const original = Array.from(pin.children);
+    const cgPhrase = document.getElementById('cg-phrase');
+    const cleanPhrase = cgPhrase.cloneNode(true);
+    const sources = original.filter(el => el.matches('img.cg-img'));
+    const cgImgs = sources.map(img => {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'cg-img';
+      wrapper.setAttribute('role', 'img');
+      wrapper.setAttribute('aria-label', img.alt);
+      img.replaceWith(wrapper);
+      return wrapper;
+    });
+    let vw, rx, offX;
+    function buildSlices() {
+      if (vw === innerWidth) return;
+      vw = innerWidth;
+      rx = vw * 0.34;
+      offX = vw * 0.85;
       var SLICES = 10;
       var imgW = Math.min(Math.max(120, vw * 0.14), 210);
       var imgH = imgW * 2 / 3;
@@ -961,11 +914,9 @@ function setupProjectsSection() {
       var totalBendDeg = bendRad * 180 / Math.PI;
       var stepDeg = totalBendDeg / SLICES;
 
-      document.querySelectorAll('.cg-img').forEach(function (img) {
-        var src = img.getAttribute('src');
-        var wrapper = document.createElement('div');
-        wrapper.className = 'cg-img';
-
+      cgImgs.forEach(function (wrapper, index) {
+        const src = sources[index].getAttribute('src');
+        wrapper.replaceChildren();
         for (var s = 0; s < SLICES; s++) {
           var sl = document.createElement('div');
           sl.className = 'cg-slice';
@@ -981,13 +932,9 @@ function setupProjectsSection() {
           sl.style.transform = 'rotateY(' + angle.toFixed(2) + 'deg)';
           wrapper.appendChild(sl);
         }
-
-        img.parentNode.replaceChild(wrapper, img);
       });
-    })();
-
-    const cgImgs = gsap.utils.toArray('.cg-img');
-    const cgPhrase = document.getElementById('cg-phrase');
+    }
+    buildSlices();
     const count = cgImgs.length;
 
     
@@ -1014,13 +961,11 @@ function setupProjectsSection() {
     var cgPhraseWords = gsap.utils.toArray('#cg-phrase .word');
 
     
-    const rx = vw * 0.34;
     const rz = 500;
-    const tiltY = vw <= 768 ? 80 : 180;
+    const tiltY = 180;
 
     
     var entryAngle = Math.PI / 2;
-    var offX = vw * 0.85;
 
     function getPos(t) {
       if (t <= 0.12) {
@@ -1070,70 +1015,77 @@ function setupProjectsSection() {
       start: 'top top',
       end: 'bottom bottom',
       pin: '#circle-gallery-pin',
-      onUpdate: function (self) {
-        var progress = self.progress;
+      onRefreshInit: buildSlices,
+      onRefresh: renderGallery,
+      onUpdate: renderGallery
+    });
+    function renderGallery(self) {
+      var progress = self.progress;
 
-        cgImgs.forEach(function (img, i) {
-          var imgT = progress * totalRange - i * stagger;
+      cgImgs.forEach(function (img, i) {
+        var imgT = progress * totalRange - i * stagger;
 
-          if (imgT <= 0 || imgT >= 1) {
-            img.style.opacity = '0';
-            return;
+        if (imgT <= 0 || imgT >= 1) {
+          img.style.opacity = '0';
+          return;
+        }
+
+        var alpha = 1;
+        if (imgT < 0.06) alpha = imgT / 0.06;
+        else if (imgT > 0.94) alpha = (1 - imgT) / 0.06;
+
+        var pos = getPos(imgT);
+        var rotDeg = (pos.rotY * 180 / Math.PI).toFixed(1);
+
+        img.style.transform =
+          'translate3d(' + pos.x.toFixed(1) + 'px,' + pos.y.toFixed(1) + 'px,' + pos.z.toFixed(1) + 'px)' +
+          ' rotateY(' + rotDeg + 'deg)';
+        img.style.opacity = alpha;
+        img.style.zIndex = Math.round(pos.z + 600);
+      });
+
+
+      var phraseStart = 0.25;
+      var phraseEnd = 0.75;
+      var travelY = 200;
+
+      if (progress < phraseStart || progress > phraseEnd) {
+        cgPhrase.style.opacity = '0';
+      } else {
+        var globalP = (progress - phraseStart) / (phraseEnd - phraseStart);
+
+        var yOffset = travelY * (0.5 - globalP);
+        cgPhrase.style.transform = 'translateY(' + yOffset.toFixed(1) + 'px)';
+
+
+        var revealEnd = 0.4;
+        cgPhraseWords.forEach(function (w, wi) {
+          if (globalP < revealEnd) {
+            var revealP = globalP / revealEnd;
+            var wordT = revealP * (cgPhraseWords.length + 4) - wi;
+            var wP = Math.max(0, Math.min(1, wordT / 3));
+            w.style.opacity = wP;
+            w.style.filter = 'blur(' + (8 * (1 - wP)).toFixed(1) + 'px)';
+          } else {
+            w.style.opacity = '1';
+            w.style.filter = 'blur(0px)';
           }
-
-          var alpha = 1;
-          if (imgT < 0.06) alpha = imgT / 0.06;
-          else if (imgT > 0.94) alpha = (1 - imgT) / 0.06;
-
-          var pos = getPos(imgT);
-          var rotDeg = (pos.rotY * 180 / Math.PI).toFixed(1);
-
-          img.style.transform =
-            'translate3d(' + pos.x.toFixed(1) + 'px,' + pos.y.toFixed(1) + 'px,' + pos.z.toFixed(1) + 'px)' +
-            ' rotateY(' + rotDeg + 'deg)';
-          img.style.opacity = alpha;
-          img.style.zIndex = Math.round(pos.z + 600);
         });
 
-        
-        var phraseStart = 0.25;
-        var phraseEnd = 0.75;
-        var travelY = 200; 
 
-        if (progress < phraseStart || progress > phraseEnd) {
-          cgPhrase.style.opacity = '0';
-        } else {
-          var globalP = (progress - phraseStart) / (phraseEnd - phraseStart);
-          
-          var yOffset = travelY * (0.5 - globalP); 
-          cgPhrase.style.transform = 'translateY(' + yOffset.toFixed(1) + 'px)';
-
-          
-          var revealEnd = 0.4;
-          cgPhraseWords.forEach(function (w, wi) {
-            if (globalP < revealEnd) {
-              var revealP = globalP / revealEnd;
-              var wordT = revealP * (cgPhraseWords.length + 4) - wi;
-              var wP = Math.max(0, Math.min(1, wordT / 3));
-              w.style.opacity = wP;
-              w.style.filter = 'blur(' + (8 * (1 - wP)).toFixed(1) + 'px)';
-            } else {
-              w.style.opacity = '1';
-              w.style.filter = 'blur(0px)';
-            }
-          });
-
-          
-          var alpha = 1;
-          if (globalP < 0.1) alpha = globalP / 0.1;
-          else if (globalP > 0.75) alpha = (1 - globalP) / 0.25;
-          cgPhrase.style.opacity = alpha;
-        }
+        var alpha = 1;
+        if (globalP < 0.1) alpha = globalP / 0.1;
+        else if (globalP > 0.75) alpha = (1 - globalP) / 0.25;
+        cgPhrase.style.opacity = alpha;
       }
-    });
-  })();
+    }
 
-  
+    return () => {
+      pin.replaceChildren(...original);
+      cgPhrase.replaceWith(cleanPhrase);
+    };
+  });
+
   ; (function () {
     var timeline = document.getElementById('scroll-timeline');
     var bar = document.getElementById('st-bar');
@@ -1146,29 +1098,22 @@ function setupProjectsSection() {
       { id: 'circle-gallery', name: 'Galeria' },
       { id: 'skills', name: 'Áreas' },
       { id: 'contact', name: 'Contato' },
-    ].filter(function (sec) {
-      if (sec.id === 'circle-gallery' && isMobileViewport()) return false;
-      return true;
-    });
+    ];
 
-    var scrollY0 = window.scrollY || window.pageYOffset;
-    var zoneTop = document.getElementById(sections[0].id).getBoundingClientRect().top + scrollY0;
-    var lastEl = document.getElementById(sections[sections.length - 1].id);
-    var zoneBottom = lastEl.getBoundingClientRect().top + lastEl.offsetHeight + scrollY0;
-    var zoneH = zoneBottom - zoneTop;
-
-    
-    var segEls = [];
+    // Measure after pinning and after each orientation or accordion change.
+    const segEls = [];
+    function measureSections() {
+      const heights = sections.map(sec => document.getElementById(sec.id).offsetHeight);
+      const total = heights.reduce((sum, height) => sum + height, 0) || 1;
+      sections.forEach((sec, i) => {
+        sec.ratio = heights[i] / total;
+        segEls[i].seg.hidden = !heights[i];
+        segEls[i].seg.style.flex = sec.ratio.toFixed(4);
+      });
+    }
     sections.forEach(function (sec) {
-      var el = document.getElementById(sec.id);
-      var elTop = el.getBoundingClientRect().top + scrollY0;
-      sec.top = elTop;
-      sec.bottom = elTop + el.offsetHeight;
-      sec.ratio = el.offsetHeight / zoneH;
-
       var seg = document.createElement('div');
       seg.className = 'st-seg';
-      seg.style.flex = sec.ratio.toFixed(4);
       seg.title = sec.name;
       var fill = document.createElement('div');
       fill.className = 'st-seg-fill';
@@ -1188,7 +1133,9 @@ function setupProjectsSection() {
       segEls.push({ seg: seg, fill: fill });
     });
 
+    measureSections();
     ScrollTrigger.create({
+      onRefresh: measureSections,
       trigger: '#' + sections[0].id,
       start: 'top bottom',
       endTrigger: '#' + sections[sections.length - 1].id,
@@ -1290,6 +1237,7 @@ function setupProjectsSection() {
         ease: 'none',
         scrollTrigger: {
           trigger: '#skills',
+          invalidateOnRefresh: true,
           start: 'top top',
           endTrigger: '#contact',
           end: 'top center',
@@ -1909,7 +1857,7 @@ function setupProjectsSection() {
     
     detailTitle.textContent = clickedItem.textContent;
     detailYear.textContent = proj.year;
-    detailDesc.textContent = [proj.desc, proj.fonte || (proj.autor && 'Autoria: ' + proj.autor + '.')].filter(Boolean).join(' ');
+    detailDesc.textContent = [proj.desc, proj.autor && 'Responsável: ' + proj.autor + '.'].filter(Boolean).join(' ');
     detailTags.replaceChildren(...proj.tags.map(function (text) {
       const tag = document.createElement('span');
       tag.className = 'detail-tag';
@@ -1958,7 +1906,7 @@ function setupProjectsSection() {
     
     tl.to(flyingTitle, { top: targetRect.top, left: targetRect.left, width: targetRect.width,
       fontSize: targetStyle.fontSize, lineHeight: targetStyle.lineHeight, letterSpacing: targetStyle.letterSpacing,
-      paddingTop: 0, paddingBottom: 0, duration: 0.8, ease: 'power3.inOut' }, 0.3);
+      paddingTop: 0, paddingBottom: 0, duration: 1, ease: 'power3.inOut' }, 0.3);
 
     
     tl.to(detailEl, { opacity: 1, duration: 0.4, ease: 'power2.out', onStart: function () {

@@ -236,13 +236,6 @@ body {
   opacity: 0;
 }
 .info-mail { font-size: 0.9rem; }
-.info-version {
-  font-family: 'Inter', sans-serif;
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  color: rgba(255,255,255,0.4);
-}
 
 @media (max-width: 960px) {
   .info-main {

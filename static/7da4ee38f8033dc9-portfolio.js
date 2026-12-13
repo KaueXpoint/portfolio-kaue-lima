@@ -99,7 +99,6 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/minoda-contabilidade.webp",
       "link": "https://minodacontabilidade.com.br/",
       "linkLabel": "Visitar site",
-      "data": "2026",
       "autor": "Kauê Lima",
       "destaque": true
     },
@@ -115,8 +114,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/0a4fd411-5bd9-4554-85aa-19b334c6b496.webp",
       "link": "https://vellegio.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": true
     },
     {
@@ -131,8 +129,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/98f5dc4d-6c5d-4f8c-8e94-700101a5c220.webp",
       "link": "https://www.reiscosmetic.com.br",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": true
     },
     {
@@ -147,8 +144,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/4f566266-d496-47bf-af2d-f6db74436fab.webp",
       "link": "https://pokeworld-universe.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": true
     },
     {
@@ -163,8 +159,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/b96dc0c3-9f35-495a-8dc7-7502b3a74a07.webp",
       "link": "https://www.abcdocampo.com.br",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": true
     },
     {
@@ -179,8 +174,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/ceeb066f-52a2-473d-b2bf-efcee557b0e7.webp",
       "link": "https://nava-fitwear-natalia.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": true
     },
     {
@@ -195,9 +189,8 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/b5b6049b-dd27-4aeb-9f0e-b94ad6359d41.webp",
       "link": "https://nava-beachwear.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
-      "destaque": false
+      "autor": "Kauê Lima",
+      "destaque": true
     },
     {
       "id": "1a8e91c3-907c-4864-a3d1-d898740924a3",
@@ -211,9 +204,8 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/1a8e91c3-907c-4864-a3d1-d898740924a3.webp",
       "link": "https://move-your-aura.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
-      "destaque": false
+      "autor": "Kauê Lima",
+      "destaque": true
     },
     {
       "id": "34b4c09d-1590-4510-8103-a223cf415fa1",
@@ -227,8 +219,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/34b4c09d-1590-4510-8103-a223cf415fa1.webp",
       "link": "https://dr-felipe-arthur.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -243,8 +234,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/effabf7a-7455-46d4-8a8e-bdc1d0cc2f02.webp",
       "link": "https://zenna-beige.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -259,8 +249,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/cbadd44b-dbb5-4b37-9b24-26cc142428bb.webp",
       "link": "https://action-figure.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -275,8 +264,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/017eeeb5-79c4-4e19-a7c0-c9cc25325f04.webp",
       "link": "https://son-hunter-site.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -291,8 +279,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/21f2548f-2892-472a-81d5-9a21ff4f56ea.webp",
       "link": "https://www.maidsys.com",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -307,8 +294,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/adb927f1-04fd-4358-bf2a-b73bdcc94083.webp",
       "link": "https://aki-capital.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -323,8 +309,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/d3ae397c-bddf-4469-85ed-6f362081e1fb.webp",
       "link": "https://komvoss.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -339,8 +324,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/9c394a13-dbef-45af-b318-6b575385e172.webp",
       "link": "https://apus-institucional.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -355,8 +339,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/d894ea5d-8b6f-4433-b2c3-4e3c9454994e.webp",
       "link": "https://feira-bar.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -369,8 +352,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/11005852-da6d-447d-98be-2a5d752cba1f.webp",
       "link": "https://orquestra-site-ten.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -385,8 +367,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/e5a309b0-0347-4e60-bb46-0dd59e8244f0.webp",
       "link": "https://giovanne-menezes.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -401,8 +382,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/6fa43ce5-89f0-451d-941c-f41d26764ebd.webp",
       "link": "https://gucci-portfolio.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -417,8 +397,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/1c142685-85bf-447a-bd1d-6952e975fb86.webp",
       "link": "https://yves-site.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -433,8 +412,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/c4aefc65-d93a-4c17-831f-8bf90d172447.webp",
       "link": "https://hermes-site-xi.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -449,8 +427,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/dc377a8f-c242-46bd-b9c3-c27df834270e.webp",
       "link": "https://psg-site-ten.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -463,8 +440,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/6e2914f7-da43-4b6b-acc7-d221391b0643.webp",
       "link": "https://mia-ruddy-tau.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -479,8 +455,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/f021b3a5-e07e-4d33-a3e0-475f21a14e14.webp",
       "link": "https://real-madrid-bay.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -495,8 +470,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/0bd925ec-5415-477d-8a06-29819b74581d.webp",
       "link": "https://sonhe-construa-decole.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -511,8 +485,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/6b70333a-5d1f-4a2c-94a5-43ad29748b56.webp",
       "link": "https://taonbrand.com",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -527,8 +500,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/fe80d5ac-6ab0-4188-b886-7164ce43b559.webp",
       "link": "https://kyan-chi.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -541,8 +513,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/d22a743f-f49b-40d7-b94e-4343e3c24dc2.webp",
       "link": "https://portfolio-unico-five.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -555,8 +526,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/2b2f8d1f-4246-4c8d-a892-98ad9ae235f2.webp",
       "link": "https://duolingo-glitch.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -569,8 +539,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/a6a1cb87-4a6f-4f26-834c-4d2713acddd6.webp",
       "link": "https://croche-777.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -583,8 +552,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/26fa780d-f8fd-48ba-ad73-19180cf40064.webp",
       "link": "https://jordana-website.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -597,8 +565,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/4f971821-e161-421e-9eaa-10d9f2c98bb5.webp",
       "link": "https://jessyk.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -611,8 +578,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/4a0074f8-cce5-4b65-a0ab-ad9d7ec6c62b.webp",
       "link": "https://legacy-business-isabel-dias.webflow.io/legacybusiness",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -625,8 +591,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/8b046ce7-3ae1-4906-a855-2eda87d6c89d.webp",
       "link": "https://jessyk-landing.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -639,8 +604,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/c80f6edf-5f19-4437-940c-9c2f76ae1ef8.webp",
       "link": "https://fran-gloss.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -653,8 +617,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/559441ff-d1bb-42b8-acd0-f8b8bb8f0624.webp",
       "link": "https://i-world-prime.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -667,8 +630,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/fcc44183-049d-4f50-984f-2c8d65ebb590.webp",
       "link": "https://ps5-landing-page-khaki.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -681,8 +643,7 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/06360966-4249-4a3d-ae32-a287072a99f7.webp",
       "link": "https://derek-arkano.vercel.app",
       "linkLabel": "Visitar site",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -694,9 +655,8 @@ window.PORTFOLIO = {
       "tags": [],
       "cover": "assets/images/selecionados/6015d762-4b46-4448-b217-dfb342c1f902.webp",
       "link": "https://www.unicoweb.com.br/project?id=6015d762-4b46-4448-b217-dfb342c1f902",
-      "linkLabel": "Ver na Unico Web",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "linkLabel": "Ver projeto",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -708,9 +668,8 @@ window.PORTFOLIO = {
       "tags": [],
       "cover": "assets/images/selecionados/60a5a4b4-6f92-488d-a36c-65311f474dbd.webp",
       "link": "https://www.unicoweb.com.br/project?id=60a5a4b4-6f92-488d-a36c-65311f474dbd",
-      "linkLabel": "Ver na Unico Web",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "linkLabel": "Ver projeto",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -722,9 +681,8 @@ window.PORTFOLIO = {
       "tags": [],
       "cover": "assets/images/selecionados/2d710526-b79e-48b7-8d41-2a3313bfabcc.webp",
       "link": "https://www.unicoweb.com.br/project?id=2d710526-b79e-48b7-8d41-2a3313bfabcc",
-      "linkLabel": "Ver na Unico Web",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "linkLabel": "Ver projeto",
+      "autor": "Kauê Lima",
       "destaque": false
     },
     {
@@ -736,9 +694,8 @@ window.PORTFOLIO = {
       "tags": [],
       "cover": "assets/images/selecionados/1299bb69-79a6-4003-8cf7-0589fc341f98.webp",
       "link": "https://www.unicoweb.com.br/project?id=1299bb69-79a6-4003-8cf7-0589fc341f98",
-      "linkLabel": "Ver na Unico Web",
-      "data": "Unico Web",
-      "fonte": "Acervo Unico Web",
+      "linkLabel": "Ver projeto",
+      "autor": "Kauê Lima",
       "destaque": false
     }
   ]
