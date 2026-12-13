@@ -41,3 +41,5 @@ Para a propriedade de prefixo de URL do Google Search Console, use `https://kaue
 Até 768 px de largura, o nome, o fundo e os links aparecem na primeira tela, com uma entrada curta e sem bloquear a rolagem. A versão de desktop mantém a abertura em etapas. A imagem estática aparece enquanto o WebGL inicia e permanece quando o visitante prefere movimento reduzido. A resolução do efeito se adapta ao tempo dos quadros.
 
 Os arquivos em `dist/assets/optimized/` são versões para a web das fontes, do retrato e das imagens originais. A sequência em retrato contém os mesmos 48 quadros da prévia horizontal, recortados com foco em 63% da largura. A imagem em alta resolução é carregada quando a rolagem para. Ao trocar um recurso com cache longo, use outro nome de arquivo e atualize suas referências.
+
+Em aparelhos sem WebGL 2 acelerado, a imagem inicial do Live Ink se move com animação CSS e acompanha o toque ou o cursor sem calcular o shader na CPU. O navegador mantém a imagem estática se o usuário preferir movimento reduzido.

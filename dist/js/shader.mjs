@@ -173,15 +173,57 @@ const cfg = {
   "shape": 0
 };
 
+// A software renderer would run every fragment on the CPU. Keep the same
+// first frame and use compositor-only movement on those devices.
+function startLightScene(container, reduced) {
+  const backdrop = document.createElement('div');
+  backdrop.className = 'ink-light';
+  container.append(backdrop);
+  const layer = backdrop.style;
+  let visible = false;
+  function sync() {
+    backdrop.hidden = reduced.matches;
+    layer.animationPlayState = visible && !document.hidden ? 'running' : 'paused';
+  }
+  function point(e) {
+    if (!visible || reduced.matches) return;
+    const x = (e.clientX / innerWidth - .5) * 4;
+    const y = (e.clientY / innerHeight - .5) * 4;
+    layer.transform = 'translate3d(' + x + '%, ' + y + '%, 0)';
+  }
+  function release() { layer.transform = ''; }
+  const opts = {passive:true};
+  window.addEventListener('pointermove', point, opts);
+  window.addEventListener('pointerdown', point, opts);
+  window.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') release(); }, opts);
+  window.addEventListener('pointercancel', release, opts);
+  document.documentElement.addEventListener('pointerleave', release);
+  document.addEventListener('visibilitychange', sync);
+  reduced.addEventListener('change', sync);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(container);
+}
+
 export async function startScene(containerId) {
   const container = document.getElementById(containerId);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  if (!container || reduced.matches || !window.WebGL2RenderingContext) return;
+  if (!container || reduced.matches) return;
+  if (!window.WebGL2RenderingContext) return startLightScene(container, reduced);
   const canvas = document.createElement('canvas');
   const gl = canvas.getContext('webgl2', {
-    antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power'
+    antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power',
+    failIfMajorPerformanceCaveat: true
   });
-  if (!gl) return;
+  if (!gl) return startLightScene(container, reduced);
+  // Some platforms still grant a CPU-only context with the caveat flag set.
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const renderer = gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+  if (/swiftshader|llvmpipe|softpipe|software rasterizer|microsoft basic render/i.test(renderer)) {
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return startLightScene(container, reduced);
+  }
   const noise = new Image();
   noise.src = 'assets/live-ink/noise.png';
   await noise.decode();

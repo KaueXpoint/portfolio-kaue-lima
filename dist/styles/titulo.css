@@ -25,3 +25,24 @@
 .hero-canvas canvas, .info-canvas canvas {
   width: 100%; height: 100%; pointer-events: none;
 }
+
+/* The clipped outer layer tracks the pointer. Its inner layer drifts independently. */
+.hero-canvas, .info-canvas { overflow: hidden; }
+.ink-light {
+  position: absolute; inset: -3%; pointer-events: none;
+  transition: transform .7s cubic-bezier(.22,.72,.3,1);
+  animation-play-state: paused;
+}
+.ink-light::before {
+  content: ''; position: absolute; inset: 0;
+  background: url('../assets/live-ink/still.webp') center / cover no-repeat;
+  animation: ink-drift 13s ease-in-out infinite alternate;
+  animation-play-state: inherit;
+}
+@keyframes ink-drift {
+  from { transform: scale(1.01); }
+  to { transform: translate3d(-2%, 3%, 0) scale(1.12) rotate(-1.5deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink-light { display: none; }
+}
