@@ -15,6 +15,10 @@ if (origin.protocol !== 'https:' || origin.username || origin.password || origin
   throw new Error('SITE_URL deve ser uma URL HTTPS de produção.');
 if (!origin.pathname.endsWith('/')) origin.pathname += '/';
 const preview = process.env.VERCEL_ENV === 'preview';
+const verification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+if (verification && !/^[A-Za-z0-9_-]+$/.test(verification)) {
+  throw new Error('GOOGLE_SITE_VERIFICATION deve conter somente o valor de content da tag do Google.');
+}
 const url = route => new URL(route, origin).href;
 const xml = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 // The --sync-metadata flag also refreshes the metadata in the source HTML.
@@ -62,6 +66,9 @@ for (const [route, type] of pages) {
     html = html.replace('<!-- production-metadata -->', '<!-- production-metadata -->' + legacyRedirect);
   if (process.argv.includes('--sync-metadata') && !preview && !process.env.SITE_URL) {
     await writeFile(path.join(source, route, 'index.html'), html);
+  }
+  if (!route && !preview && verification && basePath === '/') {
+    html = html.replace('</head>', '  <meta name="google-site-verification" content="' + verification + '">\n</head>');
   }
   html = html.replace('<base href="/">', '<base href="' + basePath + '">');
   if (preview) html = html.replace('index,follow,max-image-preview:large','noindex,follow');

@@ -33,3 +33,5 @@ O mapa para o Google Search Console está em [sitemap.xml](https://kaueink.verce
 A página de serviços contém as descrições e as perguntas que o build transforma em dados estruturados. O índice de projetos usa `dist/portfolio.js`. Mantenha os links do índice HTML alinhados com os projetos. Depois de editar, execute `node scripts/publicar.mjs --sync-metadata` para sincronizar os metadados das páginas de origem e `node scripts/verificar.mjs` para testar a saída de produção.
 
 O guia opcional `llms.txt` aponta para o conteúdo público. O arquivo de nome hexadecimal na raiz é a prova pública de controle do domínio para o IndexNow. O Google usa o sitemap anunciado em `robots.txt`. Acompanhe a indexação no Search Console da propriedade de produção.
+
+Para a propriedade de prefixo de URL do Google Search Console, use `https://kaueink.vercel.app/`. O build aceita a variável `GOOGLE_SITE_VERIFICATION` com o valor de `content` fornecido pelo Google. A tag vai no HTML inicial da página principal, fora de prévias e subdiretórios. Mantenha a variável após a confirmação de propriedade.

@@ -2301,6 +2301,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Custom cursor logic: Show project cover when hovering on award items
     const awardCursor = document.createElement('img');
+    awardCursor.alt = ''; // Decorative pointer, the résumé is already in the text.
     awardCursor.style.position = 'fixed';
     awardCursor.style.top = '0';
     awardCursor.style.left = '0';
