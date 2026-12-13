@@ -7,8 +7,8 @@ window.scrollTo(0, 0);
 requestAnimationFrame(() => window.scrollTo(0, 0));
 
 if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  import(new URL('js/shader.mjs', document.baseURI).href).then(({ startScene }) => startScene('info-canvas'))
-    .catch(err => console.error('CoreRenderer init failed:', err));
+  import(new URL('static/35042f45552f92c5-shader.mjs', document.baseURI).href).then(({ startScene }) => startScene('info-canvas'))
+    .catch(err => console.warn('Live Ink indisponível, usando imagem estática.', err));
 }
 
 document.querySelectorAll('[data-chr]').forEach(function (el) {

@@ -15,7 +15,7 @@
   src: url('../assets/fonts/Breton.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
-  font-display: block;
+  font-display: swap;
 }
 
 @font-face {
@@ -23,7 +23,7 @@
   src: url('../assets/fonts/Machine.otf') format('opentype');
   font-weight: normal;
   font-style: normal;
-  font-display: block;
+  font-display: swap;
 }
 
 @font-face {
@@ -31,7 +31,7 @@
   src: url('../assets/fonts/Zirena.woff2') format('woff2');
   font-weight: 800;
   font-style: normal;
-  font-display: block;
+  font-display: swap;
 }
 
 *,
@@ -174,7 +174,7 @@ body {
 .t-panel-red {
   position: absolute;
   inset: 0;
-  background: #ff1e00;
+  background: #315aff;
   transform: translateY(100%);
   will-change: transform;
 }
@@ -211,8 +211,8 @@ body {
   z-index: 0;
 }
 
-.hero-canvas:not(:has(canvas)) {
-  background: #0a0a0a url('../assets/images/shader background/background.png') center / cover no-repeat;
+.hero-canvas {
+  background: #03061a url('../assets/live-ink/still.webp') center / cover no-repeat;
 }
 
 .hero-content {
@@ -241,7 +241,7 @@ body {
   line-height: 1.7;
   letter-spacing: 0.01em;
   color: #f0f0f0;
-  mix-blend-mode: difference;
+
   clip-path: inset(0 0 100% 0);
   opacity: 0;
   max-width: 28rem;
@@ -260,7 +260,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  mix-blend-mode: difference;
+
   clip-path: inset(0 0 100% 0);
   opacity: 0;
 }
@@ -272,7 +272,7 @@ body {
   right: 3rem;
   height: 1px;
   background: rgba(255, 255, 255, 0.5);
-  mix-blend-mode: difference;
+
   transform-origin: left center;
   opacity: 0;
 }
@@ -749,7 +749,7 @@ a.chr-hover {
 
 .fluid-line {
   fill: none;
-  stroke: #ff1e00;
+  stroke: #315aff;
   stroke-width: 72;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1179,7 +1179,7 @@ a.chr-hover {
 
 .skills-arrow {
   width: 100%;
-  color: #ff1e00;
+  color: #315aff;
   flex: none;
   user-select: none;
   pointer-events: none;
@@ -1562,7 +1562,7 @@ a.chr-hover {
   font-size: clamp(0.35rem, 0.5vw, 0.6rem);
   line-height: 1.1;
   letter-spacing: 0.5em;
-  color: #ff3b14;
+  color: #628aff;
   white-space: pre;
   user-select: none;
   opacity: 0.7;
@@ -1657,7 +1657,7 @@ a.chr-hover {
   font-family: 'other', sans-serif;
   font-size: 17vw;
   line-height: 0.8;
-  color: #ff1e00;
+  color: #315aff;
 }
 
 
@@ -2049,3 +2049,6 @@ a.chr-hover {
   }
   .hero-bar-right .ch-top, .hero-bar-right .ch-bot { line-height: 1.25; }
 }
+
+.skills-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.5rem; }
+.skills-links a:first-child { color: #96b4ff; text-decoration: underline; text-underline-offset: .3em; }

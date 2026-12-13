@@ -1,12 +1,12 @@
 @font-face {
   font-family: 'Breton';
   src: url('../assets/fonts/Breton.woff2') format('woff2');
-  font-weight: normal; font-style: normal; font-display: block;
+  font-weight: normal; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: 'other';
   src: url('../assets/fonts/Machine.otf') format('opentype');
-  font-weight: normal; font-style: normal; font-display: block;
+  font-weight: normal; font-style: normal; font-display: swap;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -29,15 +29,15 @@ body {
   z-index: 0;
 }
 
-.info-canvas:not(:has(canvas)) {
-  background: #0a0a0a url('../assets/images/shader background/background.png') center / cover no-repeat;
+.info-canvas {
+  background: #03061a url('../assets/live-ink/still.webp') center / cover no-repeat;
 }
 .info-vignette {
   position: fixed; inset: 0;
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at center, rgba(0,0,0,0) 40%, rgba(0,0,0,0.55) 100%),
+    radial-gradient(ellipse at center, rgba(0,3,24,0.47) 40%, rgba(0,0,0,0.55) 100%),
     linear-gradient(180deg, rgba(10,10,10,0.25) 0%, rgba(10,10,10,0) 25%, rgba(10,10,10,0) 75%, rgba(10,10,10,0.35) 100%);
 }
 
@@ -236,6 +236,13 @@ body {
   opacity: 0;
 }
 .info-mail { font-size: 0.9rem; }
+.info-version {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(255,255,255,0.4);
+}
 
 @media (max-width: 960px) {
   .info-main {
@@ -251,6 +258,118 @@ body {
   .page-title, .back-btn { top: 1.5rem; }
   .page-title { left: 1.5rem; }
   .back-btn { right: 1.5rem; }
+}
+
+.contact-main {
+  grid-template-columns: minmax(280px, 360px) 1fr;
+}
+
+.contact-panel {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(8, 8, 8, 0.48);
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.contact-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.contact-panel-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.contact-status {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.contact-status-dot {
+  width: 0.44rem;
+  height: 0.44rem;
+  border-radius: 50%;
+  background: #628aff;
+  box-shadow: 0 0 12px rgba(65, 105, 255, 0.7);
+}
+
+.contact-panel-title {
+  font-family: 'Breton', sans-serif;
+  font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: #f0f0f0;
+}
+
+.contact-panel-copy {
+  font-family: 'Breton', sans-serif;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.contact-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 1rem;
+}
+
+.contact-link {
+  color: rgba(255, 255, 255, 0.86);
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.contact-link:hover {
+  color: #90b4ff;
+}
+
+.contact-direct {
+  margin-top: 0.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.contact-direct-copy {
+  font-family: 'Breton', sans-serif;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.contact-direct-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.2rem;
+}
+
+@media (max-width: 960px) {
+  .contact-main {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-links {
+    grid-template-columns: 1fr;
+  }
 }
 
 

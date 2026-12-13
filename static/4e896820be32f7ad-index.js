@@ -13,13 +13,6 @@ if (history.scrollRestoration) {
 const isMobile = navigator.maxTouchPoints > 1;
 const isSlowHardware = isMobile || (navigator.hardwareConcurrency || 8) <= 4;
 
-let lastMouseX = window.innerWidth / 2;
-let lastMouseY = window.innerHeight / 2;
-window.addEventListener('mousemove', (e) => {
-  lastMouseX = e.clientX;
-  lastMouseY = e.clientY;
-}, { passive: true });
-
 let _isForcingScroll = false;
 function _forceScrollTop() {
   if (_isForcingScroll) return;
@@ -63,13 +56,8 @@ function startShader() {
   if (_shaderStarted || prefersReducedMotion) return;
   _shaderStarted = true;
 
-  import(new URL('js/shader.mjs', document.baseURI).href).then(({ startScene }) => startScene('hero-canvas')).then(scene => {
-    if (!scene) return;
-    window.dispatchEvent(new MouseEvent('mousemove', {
-      clientX: lastMouseX, clientY: lastMouseY, bubbles: true
-    }));
-    window.dispatchEvent(new Event('scroll'));
-  }).catch(err => console.error('CoreRenderer init failed:', err));
+  import(new URL('static/35042f45552f92c5-shader.mjs', document.baseURI).href).then(({ startScene }) => startScene('hero-canvas'))
+    .catch(err => console.warn('Live Ink indisponível, usando imagem estática.', err));
 }
 
 gsap.registerPlugin(ScrollTrigger);
@@ -231,7 +219,6 @@ master
 
     const applyFinalState = () => {
       pContent.style.visibility = 'hidden';
-      gsap.set(nameLayer, { mixBlendMode: 'difference' });
       gsap.set(pContent, { ...measureIntroName(), scale: 1, transformOrigin: '50% 50%' });
       pContent.style.visibility = 'visible';
     };
@@ -303,6 +290,7 @@ master
 
 document.querySelectorAll('.chr-hover[data-chr]').forEach(el => {
   const text = el.dataset.chr;
+  el.replaceChildren();
   [...text].forEach((ch, i) => {
     const wrap = document.createElement('span');
     wrap.className = 'ch-wrap';
@@ -1522,7 +1510,7 @@ function setupProjectsSection() {
               var idx = (POOLS.length - 1) - pi;
               var pool = POOLS[idx];
               var ch = pool[Math.floor(Math.random() * pool.length)];
-              html += '<span style="color:#0a0a0a;background:#ff3b14">' + esc(ch) + '</span>';
+              html += '<span style="color:#0a0a0a;background:#628aff">' + esc(ch) + '</span>';
             } else {
               html += esc(origGrid[y][x]);
             }
@@ -1625,6 +1613,7 @@ function setupProjectsSection() {
     document.querySelectorAll('[data-chr-footer]').forEach(function (el) {
       var text = el.getAttribute('data-chr-footer');
       el.removeAttribute('data-chr-footer');
+      el.replaceChildren();
       Array.from(text).forEach(function (ch, i) {
         if (ch === ' ') {
           el.insertAdjacentHTML('beforeend', '<span style="width:0.35em;display:inline-block">&nbsp;</span>');

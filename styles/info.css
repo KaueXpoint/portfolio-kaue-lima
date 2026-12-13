@@ -1,12 +1,12 @@
 @font-face {
   font-family: 'Breton';
   src: url('../assets/fonts/Breton.woff2') format('woff2');
-  font-weight: normal; font-style: normal; font-display: block;
+  font-weight: normal; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: 'other';
   src: url('../assets/fonts/Machine.otf') format('opentype');
-  font-weight: normal; font-style: normal; font-display: block;
+  font-weight: normal; font-style: normal; font-display: swap;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -29,15 +29,15 @@ body {
   z-index: 0;
 }
 
-.info-canvas:not(:has(canvas)) {
-  background: #0a0a0a url('../assets/images/shader background/background.png') center / cover no-repeat;
+.info-canvas {
+  background: #03061a url('../assets/live-ink/still.webp') center / cover no-repeat;
 }
 .info-vignette {
   position: fixed; inset: 0;
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at center, rgba(0,0,0,0) 40%, rgba(0,0,0,0.55) 100%),
+    radial-gradient(ellipse at center, rgba(0,3,24,0.47) 40%, rgba(0,0,0,0.55) 100%),
     linear-gradient(180deg, rgba(10,10,10,0.25) 0%, rgba(10,10,10,0) 25%, rgba(10,10,10,0) 75%, rgba(10,10,10,0.35) 100%);
 }
 
