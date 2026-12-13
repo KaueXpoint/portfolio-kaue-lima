@@ -558,7 +558,7 @@ async function setupScrollReveal() {
     animation: scrollTl,
     invalidateOnRefresh: true,
     onRefreshInit: () => { namePosition = measureIntroName(); },
-    onLeave: self => self.getTween()?.progress(1),
+    onLeave: self => self.getTween()?.progress?.(1),
   });
 
   const revealOverlay = document.getElementById('reveal-overlay');
@@ -679,6 +679,89 @@ function setupAboutSection() {
   initPhotoScroll();
 
   setupProjectsSection();
+}
+
+function setupSpecialties() {
+  const list = document.getElementById('skills-right');
+  const headers = Array.from(list.querySelectorAll('.skill-header'));
+  const track = document.getElementById('skills-arrow');
+  const arrow = track.querySelector('svg');
+  if (!headers.length) return;
+
+  let current = -1;
+  function showPanel(index) {
+    if (index === current) return;
+    current = index;
+    headers.forEach((button, i) => {
+      const open = i === index;
+      button.setAttribute('aria-expanded', String(open));
+      button.nextElementSibling.inert = !open;
+    });
+  }
+
+  // Measure only the closed headings. Opening a panel must not move the
+  // scroll thresholds or shift the sections that follow this one.
+  let stops = [];
+  function measureStack() {
+    const heights = headers.map(button => button.getBoundingClientRect().height);
+    const room = Math.max(...headers.map(button => button.nextElementSibling.firstElementChild.scrollHeight));
+    let height = 0;
+    stops = heights.map(h => {
+      height += h;
+      return height - h / 2 - heights[0] / 2;
+    });
+    list.style.setProperty('--stack-height', Math.ceil(height + room) + 'px');
+  }
+  measureStack();
+  ScrollTrigger.addEventListener('refreshInit', measureStack);
+
+  let followScroll;
+  headers.forEach((button, index) => {
+    button.addEventListener('click', () => {
+      // Manual choices, including closing everything, take precedence.
+      followScroll?.kill();
+      followScroll = null;
+      showPanel(current === index ? -1 : index);
+    });
+  });
+
+  if (prefersReducedMotion) return;
+  followScroll = ScrollTrigger.create({
+    trigger: headers[0],
+    start: 'center 42%',
+    end: () => '+=' + Math.max(1, stops[stops.length - 1]),
+    onUpdate(self) {
+      const distance = self.progress * stops[stops.length - 1];
+      let index = -1;
+      if (self.progress > 0) {
+        while (index + 1 < stops.length && stops[index + 1] <= distance) index++;
+      }
+      showPanel(index);
+    }
+  });
+
+  // Only the SVG travels. Its container stays fixed to the text margins.
+  gsap.matchMedia().add({
+    sticky: '(min-width: 769px) and (min-height: 721px)',
+    all: 'all'
+  }, context => {
+    const sticky = context.conditions.sticky;
+    gsap.fromTo(arrow, { x: 0 }, {
+      x: () => Math.max(0, track.clientWidth - arrow.getBoundingClientRect().width),
+      ease: 'sine.inOut',
+      scrollTrigger: {
+        trigger: sticky ? '.skills-inner' : track,
+        start: sticky
+          ? () => 'top ' + Math.min(innerHeight * 0.25, innerHeight - track.offsetTop - track.offsetHeight - 12) + 'px'
+          : 'center 85%',
+        end: sticky
+          ? () => 'bottom ' + Math.max(innerHeight * 0.75, innerHeight - track.offsetTop + 12) + 'px'
+          : 'center 18%',
+        invalidateOnRefresh: true,
+        scrub: true
+      }
+    });
+  });
 }
 
 function setupProjectsSection() {
@@ -1188,66 +1271,8 @@ function setupProjectsSection() {
   })();
 
   
-  ; (function () {
-    var groups = document.querySelectorAll('.skill-group');
+  setupSpecialties();
 
-    
-    if (!groups.length) return;
-    var firstBody = groups[0].querySelector('.skill-body');
-    firstBody.style.height = firstBody.scrollHeight + 'px';
-
-    groups.forEach(function (group) {
-      group.querySelector('.skill-header').addEventListener('click', function () {
-        if (group.classList.contains('open')) return; 
-
-        
-        groups.forEach(function (g) {
-          if (g.classList.contains('open')) {
-            g.classList.remove('open');
-            var body = g.querySelector('.skill-body');
-            gsap.to(body, { height: 0, duration: 0.45, ease: 'power3.inOut' });
-          }
-        });
-
-        
-        group.classList.add('open');
-        var body = group.querySelector('.skill-body');
-        gsap.to(body, {
-          height: body.scrollHeight, duration: 0.45, ease: 'power3.inOut',
-          onComplete: function () { ScrollTrigger.refresh(); }
-        });
-      });
-    });
-  })();
-
-  
-  ; (function () {
-    var arrow = document.getElementById('skills-arrow');
-    if (!arrow) return;
-
-    gsap.fromTo(arrow,
-      { xPercent: 0 },
-      {
-        xPercent: 100,
-        x: function () {
-          var left = arrow.parentElement;
-          var pad = parseFloat(getComputedStyle(left).paddingLeft) + parseFloat(getComputedStyle(left).paddingRight);
-          return left.clientWidth - pad - arrow.offsetWidth;
-        },
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '#skills',
-          invalidateOnRefresh: true,
-          start: 'top top',
-          endTrigger: '#contact',
-          end: 'top center',
-          scrub: 0.5,
-        }
-      }
-    );
-  })();
-
-  
   ; (function () {
     var blobWrap = document.getElementById('contact-blob-wrap');
     var blob = document.getElementById('contact-blob');

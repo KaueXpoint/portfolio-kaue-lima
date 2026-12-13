@@ -147,13 +147,15 @@
       const ul = create('ul');
       area.itens.forEach(item => ul.append(create('li', '', item)));
       if (skillGroups) {
-        const group = create('div', 'skill-group' + (index === 0 ? ' open' : ''));
-        const header = create('div', 'skill-header');
-        header.setAttribute('role', 'button');
-        header.tabIndex = 0;
-        header.setAttribute('aria-expanded', String(index === 0));
-        header.append(create('span', 'skill-header-title', area.titulo), create('span', 'skill-header-icon'));
+        const group = create('div', 'skill-group');
+        const header = create('button', 'skill-header');
         const body = create('div', 'skill-body');
+        body.id = 'skill-panel-' + index;
+        body.inert = true;
+        header.type = 'button';
+        header.setAttribute('aria-controls', body.id);
+        header.setAttribute('aria-expanded', 'false');
+        header.append(create('span', 'skill-header-title', area.titulo), create('span', 'skill-header-icon'));
         ul.className = 'skill-body-inner';
         body.append(ul);
         group.append(header, body);
