@@ -457,113 +457,97 @@ async function setupScrollReveal() {
   gsap.set(phraseChars, isMobile ? { opacity: 0 } : { opacity: 0, filter: 'blur(10px)' });
 
   
-  const frameCount = prefersReducedMotion ? 1 : 341;
-  const cache = new Map();
-  const pending = new Set();
-  const retryAfter = new Map();
-  const concurrent = isSlowHardware ? 2 : 4;
-  const lookAhead = isSlowHardware ? 6 : 10;
-  const cacheLimit = isSlowHardware ? 18 : 28;
-  let desired = 0;
-  let direction = 1;
-  let priorities = [0];
-  let warmed = false;
-  let drawn = -1;
-  let paintRaf = 0;
-  let lastDraw = -Infinity;
-  canvas.style.willChange = 'transform';
+  // Frames 106–341 are one continuous shot. Play it backwards to assemble
+  // the statue, then forward to break it apart without a cut to the close-up.
+  const firstFrame = 106;
+  const lastFrame = 341;
+  const revealStart = 0.30;
+  const fullWidth = 0.57;
+  const assembled = 0.67;
+  const breakup = 0.76;
+  const sequencePath = 'assets/images/hero%20sequence/';
+  const preview = new Image();
+  const columns = 6;
+  const rows = 8;
+  let targetFrame = prefersReducedMotion ? 130 : lastFrame;
+  let fullImage;
+  let pendingImage;
+  let settleTimer;
+  let lastTile = -1;
 
-  function schedulePaint() {
-    if (!paintRaf) paintRaf = requestAnimationFrame(paintNearest);
+  function paint(image, x, y, width, height) {
+    const scale = Math.max(canvas.width / width, canvas.height / height);
+    const cropWidth = canvas.width / scale;
+    const cropHeight = canvas.height / scale;
+    const focus = canvas.width < canvas.height ? 0.63 : 0.5;
+    ctx.drawImage(image, x + (width - cropWidth) * focus, y + (height - cropHeight) / 2,
+      cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
   }
 
-  function paintNearest(now) {
-    paintRaf = 0;
-    let nearest = -1;
-    for (const index of cache.keys()) {
-      if (nearest === -1 || Math.abs(index - desired) < Math.abs(nearest - desired)) nearest = index;
-    }
-    if (nearest < 0 || nearest === drawn) return;
-    if (isSlowHardware && now - lastDraw < 32) {
-      schedulePaint();
+  function paintPreview() {
+    if (fullImage?.frame === targetFrame) {
+      paint(fullImage, 0, 0, fullImage.naturalWidth, fullImage.naturalHeight);
+      lastTile = -1;
       return;
     }
-    const img = cache.get(nearest);
-    const scale = Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
-    const width = img.naturalWidth * scale, height = img.naturalHeight * scale;
-    ctx.drawImage(img, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
-    drawn = nearest;
-    lastDraw = now;
+    if (!preview.naturalWidth) return;
+    const tile = Math.round((targetFrame - firstFrame) / 5);
+    if (tile === lastTile) return;
+    const width = preview.naturalWidth / columns;
+    const height = preview.naturalHeight / rows;
+    paint(preview, (tile % columns) * width, Math.floor(tile / columns) * height, width, height);
+    lastTile = tile;
+  }
+
+  function loadDetail() {
+    if (pendingImage || fullImage?.frame === targetFrame) return;
+    const image = new Image();
+    pendingImage = image;
+    image.frame = targetFrame;
+    image.decoding = 'async';
+    image.onload = () => {
+      pendingImage = null;
+      if (image.frame !== targetFrame) {
+        scheduleDetail();
+        return;
+      }
+      fullImage = image;
+      paintPreview();
+    };
+    image.onerror = () => {
+      pendingImage = null;
+      if (image.frame !== targetFrame) scheduleDetail();
+      else if (!preview.src) preview.src = sequencePath + 'motion.webp';
+    };
+    image.src = sequencePath + String(targetFrame).padStart(4, '0') + '.jpg?v=20260416-r2';
+  }
+
+  function scheduleDetail() {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(loadDetail, 110);
+  }
+
+  function selectFrame(frame) {
+    if (prefersReducedMotion || targetFrame === frame) return;
+    targetFrame = frame;
+    paintPreview();
+    scheduleDetail();
   }
 
   function resizeCanvas() {
     const dpr = isSlowHardware ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.round(window.innerWidth * dpr);
-    canvas.height = Math.round(window.innerHeight * dpr);
-    drawn = -1;
-    schedulePaint();
+    canvas.width = Math.round(revealWrap.clientWidth * dpr);
+    canvas.height = Math.round(revealWrap.clientHeight * dpr);
+    lastTile = -1;
+    paintPreview();
   }
 
-  function trimCache() {
-    if (cache.size <= cacheLimit) return;
-    let farthest = -1;
-    for (const index of cache.keys()) {
-      if (index === 0 || index === drawn) continue;
-      if (farthest === -1 || Math.abs(index - desired) > Math.abs(farthest - desired)) farthest = index;
-    }
-    if (farthest >= 0) cache.delete(farthest);
-  }
-
-  function pumpFrames() {
-    for (const index of priorities) {
-      if (pending.size === concurrent) break;
-      if (cache.has(index) || pending.has(index) || (retryAfter.get(index) || 0) > Date.now()) continue;
-      pending.add(index);
-      const img = new Image();
-      img.decoding = 'async';
-      img.fetchPriority = index === desired ? 'high' : 'low';
-      img.onload = () => {
-        pending.delete(index);
-        retryAfter.delete(index);
-        cache.set(index, img);
-        trimCache();
-        schedulePaint();
-        pumpFrames();
-      };
-      img.onerror = () => {
-        pending.delete(index);
-        // Retry a visible missing frame without blocking the rest of the timeline.
-        const delay = retryAfter.has(index) ? 30000 : 2000;
-        retryAfter.set(index, Date.now() + delay);
-        if (index === desired) setTimeout(() => { if (desired === index) pumpFrames(); }, delay + 1);
-        pumpFrames();
-      };
-      img.src = 'assets/images/hero%20sequence/' + String(index + 1).padStart(4, '0') + '.jpg?v=20260416-r2';
-    }
-  }
-
-  function drawFrameAtProgress(progress, warm = progress > 0) {
-    const target = Math.round(Math.max(0, Math.min(1, progress)) * (frameCount - 1));
-    if (target === desired && warmed === warm) return;
-    if (target !== desired) direction = Math.sign(target - desired);
-    desired = target;
-    warmed = warm;
-    priorities = [desired];
-    if (warm) {
-      for (let offset = 1; offset <= lookAhead; offset++) {
-        const ahead = desired + offset * direction;
-        const behind = desired - offset * direction;
-        if (ahead >= 0 && ahead < frameCount) priorities.push(ahead);
-        if (offset <= 3 && behind >= 0 && behind < frameCount) priorities.push(behind);
-      }
-    }
-    schedulePaint();
-    pumpFrames();
-  }
-
-  window.addEventListener('resize', resizeCanvas);
+  preview.onload = paintPreview;
+  preview.onerror = loadDetail;
+  if (prefersReducedMotion) loadDetail();
+  else preview.src = sequencePath + 'motion.webp';
   resizeCanvas();
-  pumpFrames();
+  new ResizeObserver(resizeCanvas).observe(revealWrap);
 
   const introSettledY = Number(gsap.getProperty(pContent, 'y')) || 0;
   
@@ -577,23 +561,23 @@ async function setupScrollReveal() {
   scrollTl.fromTo('#hero-line', { opacity: 1 }, { opacity: 0, duration: 0.15, ease: 'none' }, 0);
 
   
-  scrollTl.fromTo(revealWrap, { opacity: 0 }, { opacity: 1, duration: 0.01 }, 0.3);
+  scrollTl.fromTo(revealWrap, { opacity: 0 }, { opacity: 1, duration: 0.01 }, revealStart);
   scrollTl.fromTo(revealSeq, { scale: 0 }, {
     scale: 1,
-    duration: 0.7,
+    duration: fullWidth - revealStart,
     ease: 'none',
-  }, 0.3);
+  }, revealStart);
 
   
   const mobile = isMobileViewport();
   const exitLeft = mobile ? '-35vw' : '-55vw';
   const exitRight = mobile ? '35vw' : '55vw';
-  scrollTl.fromTo(pLogo, { x: '0vw', opacity: 1 }, { x: exitLeft, opacity: 0, duration: 0.7, ease: 'none' }, 0.3);
-  scrollTl.fromTo(pLuke, { x: '0vw', opacity: 1 }, { x: exitLeft, opacity: 0, duration: 0.7, ease: 'none' }, 0.3);
-  scrollTl.fromTo(pBaffait, { x: '0vw', opacity: 1 }, { x: exitRight, opacity: 0, duration: 0.7, ease: 'none' }, 0.3);
-  scrollTl.fromTo(pDot, { x: '0vw', opacity: 1 }, { x: exitRight, opacity: 0, duration: 0.7, ease: 'none' }, 0.3);
+  scrollTl.fromTo(pLogo, { x: '0vw', opacity: 1 }, { x: exitLeft, opacity: 0, duration: fullWidth - revealStart, ease: 'none' }, revealStart);
+  scrollTl.fromTo(pLuke, { x: '0vw', opacity: 1 }, { x: exitLeft, opacity: 0, duration: fullWidth - revealStart, ease: 'none' }, revealStart);
+  scrollTl.fromTo(pBaffait, { x: '0vw', opacity: 1 }, { x: exitRight, opacity: 0, duration: fullWidth - revealStart, ease: 'none' }, revealStart);
+  scrollTl.fromTo(pDot, { x: '0vw', opacity: 1 }, { x: exitRight, opacity: 0, duration: fullWidth - revealStart, ease: 'none' }, revealStart);
 
-  scrollTl.set(nameLayer, { autoAlpha: 0 }, 0.98);
+  scrollTl.set(nameLayer, { autoAlpha: 0 }, fullWidth);
 
   
   scrollTl.to(phraseChars, {
@@ -604,32 +588,28 @@ async function setupScrollReveal() {
     stagger: { each: 0.007, from: 'start' },
   }, 0.62);
 
-  const REVEAL_PHASE_START = 0.3;
-  const REVEAL_PHASE_DURATION = 0.7;
-  const FRAME_PROGRESS_AT_EXIT_START = 0.82;
+  // Use the same scrubbed clock for the canvas and its scale. The intact
+  // sculpture fills the viewport for a section of scroll in either direction.
+  const playhead = { frame: lastFrame };
+  const paintFrame = () => selectFrame(Math.round(playhead.frame));
+  scrollTl.to(playhead, { frame: 155, duration: fullWidth - revealStart, ease: 'none' }, revealStart);
+  scrollTl.to(playhead, { frame: firstFrame, duration: assembled - fullWidth, ease: 'power1.out' }, fullWidth);
+  scrollTl.to(playhead, { frame: 155, duration: breakup - assembled, ease: 'power1.in' }, assembled);
+  scrollTl.to(playhead, { frame: lastFrame, duration: 1 - breakup, ease: 'none' }, breakup);
+  scrollTl.eventCallback('onUpdate', paintFrame);
 
   ScrollTrigger.create({
     trigger: '#scroll-wrap',
     start: 'top top',
     end: 'bottom bottom',
-    scrub: 0.5,
+    scrub: prefersReducedMotion ? true : 0.35,
     animation: scrollTl,
-    onUpdate: (self) => {
-      
-      const p = self.progress;
-      if (keepIntroNameAnchored && p > 0.001) {
-        stopIntroNameAnchor();
-      }
-      if (p < REVEAL_PHASE_START) {
-        drawFrameAtProgress(0, p > 0.18);
-        return;
-      }
-      const phase2 = Math.min(1, Math.max(0, (p - REVEAL_PHASE_START) / REVEAL_PHASE_DURATION));
-      drawFrameAtProgress(phase2 * FRAME_PROGRESS_AT_EXIT_START);
+    onUpdate: self => {
+      if (keepIntroNameAnchored && self.progress > 0.001) stopIntroNameAnchor();
     },
+    onLeave: self => self.getTween()?.progress(1),
   });
 
-  
   const revealOverlay = document.getElementById('reveal-overlay');
 
   const exitTl = gsap.timeline({ paused: true });
@@ -664,12 +644,6 @@ async function setupScrollReveal() {
     end: 'top top',
     scrub: true,
     animation: exitTl,
-    onUpdate: (self) => {
-      const exitFrameProgress = FRAME_PROGRESS_AT_EXIT_START + (self.progress * (1 - FRAME_PROGRESS_AT_EXIT_START));
-      drawFrameAtProgress(exitFrameProgress);
-    },
-    onLeave: () => drawFrameAtProgress(1),
-    onLeaveBack: () => drawFrameAtProgress(FRAME_PROGRESS_AT_EXIT_START),
   });
 
   
@@ -1908,6 +1882,7 @@ function setupProjectsSection() {
 
     if (addHistory) history.pushState({ project: id }, '', '#' + encodeURIComponent(id));
     detailEl.inert = false;
+    detailEl.scrollTop = 0;
     lenis.stop();
 
     const stTimeline = document.getElementById('scroll-timeline');
@@ -1926,7 +1901,7 @@ function setupProjectsSection() {
     flyingTitle.style.paddingBottom = cs.paddingBottom;
 
     
-    gsap.set(flyingTitle, { left: rect.left, top: rect.top, opacity: 1, scale: 1, x: 0, y: 0, transformOrigin: 'left top' });
+    gsap.set(flyingTitle, { left: rect.left, top: rect.top, width: rect.width, opacity: 1, scale: 1, x: 0, y: 0, transformOrigin: 'left top' });
 
     
     clickedItem.style.visibility = 'hidden';
@@ -1950,6 +1925,7 @@ function setupProjectsSection() {
     }
     
     var allImages = [clickedItem.dataset.img].concat(proj.images || []);
+    detailThumbs.hidden = allImages.length === 1;
     detailThumbsInner.innerHTML = allImages.map(function (src) { return '<img src="' + src + '" alt="" decoding="async">'; }).join('');
     detailSelected.innerHTML = '<img src="' + allImages[0] + '" alt="" decoding="async">';
     detailThumbsInner.querySelectorAll('img').forEach(function (img, i) {
@@ -1966,14 +1942,13 @@ function setupProjectsSection() {
     _thumbImgs = [].slice.call(detailThumbsInner.querySelectorAll('img'));
     _thumbImgs[0].classList.add('active');
     _cachedSelImg = detailSelected.querySelector('img');
+    _cachedSelImg.alt = 'Página do projeto ' + proj.title;
     _galleryY = 0;
     gsap.set(detailThumbsInner, { y: 0 });
 
     
-    var remPx = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    var targetTop = window.innerHeight * 0.22;
-    var targetLeft = remPx * 4;
-    var targetFontSize = Math.min(Math.max(window.innerWidth * 0.05, remPx * 3), remPx * 5);
+    const targetRect = detailTitle.getBoundingClientRect();
+    const targetStyle = getComputedStyle(detailTitle);
 
     var tl = openingTimeline = gsap.timeline();
 
@@ -1981,7 +1956,9 @@ function setupProjectsSection() {
     tl.to(pageFade, { opacity: 1, duration: 0.8, ease: 'power2.inOut' }, 0);
 
     
-    tl.to(flyingTitle, { top: targetTop, left: targetLeft, fontSize: targetFontSize, paddingTop: 0, paddingBottom: 0, duration: 1, ease: 'power3.inOut' }, 0.3);
+    tl.to(flyingTitle, { top: targetRect.top, left: targetRect.left, width: targetRect.width,
+      fontSize: targetStyle.fontSize, lineHeight: targetStyle.lineHeight, letterSpacing: targetStyle.letterSpacing,
+      paddingTop: 0, paddingBottom: 0, duration: 0.8, ease: 'power3.inOut' }, 0.3);
 
     
     tl.to(detailEl, { opacity: 1, duration: 0.4, ease: 'power2.out', onStart: function () {
@@ -2004,6 +1981,7 @@ function setupProjectsSection() {
 
     
     tl.add(function () {
+      if (detailThumbs.hidden) return;
       _galleryMaxScroll = Math.max(0, detailThumbsInner.scrollHeight - detailThumbs.clientHeight);
       _qGalleryY = gsap.quickTo(detailThumbsInner, 'y', { duration: 0.8, ease: 'power2.out' });
       _galleryRAF = requestAnimationFrame(updateActiveThumb);
@@ -2040,7 +2018,7 @@ function setupProjectsSection() {
     flyingTitle.style.letterSpacing = dtCs.letterSpacing;
     flyingTitle.style.paddingTop = '0';
     flyingTitle.style.paddingBottom = '0';
-    gsap.set(flyingTitle, { left: dtRect.left, top: dtRect.top, opacity: 1, x: 0, y: 0 });
+    gsap.set(flyingTitle, { left: dtRect.left, top: dtRect.top, width: dtRect.width, opacity: 1, x: 0, y: 0 });
     gsap.set(detailTitleWrap, { opacity: 0 });
 
     
@@ -2053,6 +2031,9 @@ function setupProjectsSection() {
       tl.to(flyingTitle, {
         left: itemRect.left,
         top: itemRect.top,
+        width: itemRect.width,
+        lineHeight: itemCs.lineHeight,
+        letterSpacing: itemCs.letterSpacing,
         fontSize: parseFloat(itemCs.fontSize),
         paddingTop: itemCs.paddingTop,
         paddingBottom: itemCs.paddingBottom,
@@ -2087,7 +2068,7 @@ function setupProjectsSection() {
 
 
   detailEl.addEventListener('wheel', function (e) {
-    if (!projectOpen || isMobileViewport()) return;
+    if (!projectOpen || isMobileViewport() || detailThumbs.hidden || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     var delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
     _galleryY = Math.max(-_galleryMaxScroll, Math.min(0, _galleryY - delta));
@@ -2097,11 +2078,11 @@ function setupProjectsSection() {
 
   var _detailTouchStartY = 0;
   detailEl.addEventListener('touchstart', function (e) {
-    if (!projectOpen || isMobileViewport()) return;
+    if (!projectOpen || isMobileViewport() || detailThumbs.hidden || e.touches.length !== 1) return;
     _detailTouchStartY = e.touches[0].clientY;
   }, { passive: true });
   detailEl.addEventListener('touchmove', function (e) {
-    if (!projectOpen || isMobileViewport()) return;
+    if (!projectOpen || isMobileViewport() || detailThumbs.hidden || e.touches.length !== 1) return;
     e.preventDefault();
     var y = e.touches[0].clientY;
     var delta = _detailTouchStartY - y;

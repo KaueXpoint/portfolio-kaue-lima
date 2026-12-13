@@ -1,6 +1,6 @@
 # Portfólio em movimento
 
-Portfólio estático em português com quatro páginas. A implementação parte da captura fornecida no Google Drive e dos recursos públicos do portfólio de [Luke Baffait](https://lukebaffait.fr/). O perfil, o retrato e os três trabalhos pessoais vêm do [Dev011](https://dev011.netlify.app/). A coleção inclui também os projetos publicados no [acervo Unico Web](https://www.unicoweb.com.br/portfolio), identificados pela origem.
+Portfólio estático em português com quatro páginas. A implementação parte da captura fornecida no Google Drive e dos recursos públicos do portfólio de [Luke Baffait](https://lukebaffait.fr/). O perfil e o retrato vêm do [Dev011](https://dev011.netlify.app/). A coleção apresenta o site da Minoda Contabilidade e os projetos publicados no [acervo Unico Web](https://www.unicoweb.com.br/portfolio), identificados pela origem.
 
 ## Abrir no computador
 
@@ -24,6 +24,6 @@ A produção na Vercel usa `vercel.json` e o comando `node scripts/publicar.mjs`
 
 O endereço principal é [kaueink.vercel.app](https://kaueink.vercel.app/). O endereço anterior redireciona para a mesma página no domínio principal.
 
-A navegação usa documentos HTML independentes e o histórico nativo do navegador. As animações usam GSAP e ScrollTrigger 3.12.5, Lenis 1.1.13 e o renderizador WebGL 2 da referência. A sequência de 341 imagens carrega os quadros próximos à posição de rolagem. O build atribui nomes com hash aos scripts e estilos de entrada para reaproveitar o cache entre páginas.
+A navegação usa documentos HTML independentes e o histórico nativo do navegador. As animações usam GSAP e ScrollTrigger 3.12.5, Lenis 1.1.13 e o renderizador WebGL 2 da referência. A abertura usa uma prévia em WebP ao rolar e exibe a imagem em resolução integral ao parar. O build atribui nomes com hash aos scripts e estilos de entrada para reaproveitar o cache entre páginas.
 
 O mapa para o Google Search Console está em [sitemap.xml](https://kaueink.vercel.app/sitemap.xml).
