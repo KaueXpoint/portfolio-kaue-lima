@@ -8,7 +8,7 @@ requestAnimationFrame(() => window.scrollTo(0, 0));
 
 if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   import(new URL('js/shader.mjs', document.baseURI).href).then(({ startScene }) => startScene('contact-canvas'))
-    .catch(err => console.error('CoreRenderer init failed:', err));
+    .catch(err => console.warn('Live Ink indisponível, usando imagem estática.', err));
 }
 
 document.querySelectorAll('[data-chr]').forEach(function (el) {

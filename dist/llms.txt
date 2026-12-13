@@ -1,0 +1,12 @@
+# Kauê Lima
+
+> Kauê Lima é desenvolvedor de software e web. Cria sites, lojas virtuais e sistemas sob medida e desenvolve automações de processos para empresas.
+
+## Portfólio
+
+- [Início](https://kaueink.vercel.app/): apresentação e trabalhos em destaque.
+- [Serviços](https://kaueink.vercel.app/servicos/): exemplos de sites, aplicações web e integrações entre ferramentas.
+- [Perguntas frequentes](https://kaueink.vercel.app/servicos/#duvidas): como avaliar uma automação, integrar sistemas e solicitar uma proposta.
+- [Projetos](https://kaueink.vercel.app/works/): índice de trabalhos e links para os projetos.
+- [Sobre Kauê Lima](https://kaueink.vercel.app/info/): trajetória e tecnologias.
+- [Contato](https://kaueink.vercel.app/contact/): WhatsApp e e-mail para orçamentos.

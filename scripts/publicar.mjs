@@ -1,3 +1,4 @@
+import {pages, metadata} from './seo.mjs';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -14,27 +15,36 @@ if (origin.protocol !== 'https:' || origin.username || origin.password || origin
   throw new Error('SITE_URL deve ser uma URL HTTPS de produção.');
 if (!origin.pathname.endsWith('/')) origin.pathname += '/';
 const preview = process.env.VERCEL_ENV === 'preview';
-const pages = [['', 'WebPage'], ['works/', 'CollectionPage'], ['info/', 'ProfilePage'], ['contact/', 'ContactPage']];
 const url = route => new URL(route, origin).href;
 const xml = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-// Only the output directory is generated. Source assets always live in dist/.
+// The --sync-metadata flag also refreshes the metadata in the source HTML.
 await rm(output, {recursive: true, force: true});
 await cp(source, output, {recursive: true});
 
+const guide = await readFile(path.join(source, 'llms.txt'), 'utf8');
+await writeFile(path.join(output, 'llms.txt'), guide.replaceAll('https://kaueink.vercel.app/', origin.href));
 const versionedDirectory = path.join(output, 'static');
 await mkdir(versionedDirectory, {recursive: true});
 const assetUrls = new Map();
+
+async function versionFile(file) {
+  let bytes = await readFile(path.join(source, file));
+  if (file.endsWith('.js') && bytes.includes('js/shader.mjs')) {
+    bytes = Buffer.from(bytes.toString().replace('js/shader.mjs', assetUrls.get('js/shader.mjs')));
+  }
+  const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+  const name = hash + '-' + path.basename(file);
+  await writeFile(path.join(versionedDirectory, name), bytes);
+  assetUrls.set(file, 'static/' + name);
+}
+await versionFile('js/shader.mjs');
 
 async function versionPageAssets(html) {
   const localAssets = /\b(?:href|src)="((?:js\/|styles\/)[^"?]*?\.(?:js|css)|portfolio\.js)(?:\?[^"]*)?"/g;
   const matches = [...html.matchAll(localAssets)];
   for (const [, file] of matches) {
     if (assetUrls.has(file)) continue;
-    const bytes = await readFile(path.join(source, file));
-    const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
-    const name = hash + '-' + path.basename(file);
-    await writeFile(path.join(versionedDirectory, name), bytes);
-    assetUrls.set(file, 'static/' + name);
+    await versionFile(file);
   }
   return html.replace(localAssets, (attribute, file) =>
     attribute.slice(0, attribute.indexOf('"') + 1) + assetUrls.get(file) + '"');
@@ -43,32 +53,16 @@ async function versionPageAssets(html) {
 for (const [route, type] of pages) {
   const filename = path.join(output, route, 'index.html');
   let html = await readFile(filename, 'utf8');
-  const title = html.match(/<title>(.*?)<\/title>/)[1];
-  const image = url('assets/images/profile/kaue-lima.webp');
-  const person = {
-    '@type': 'Person', '@id': url('#kaue-lima'), name: 'Kauê Lima', url: url('info/'),
-    jobTitle: 'Desenvolvedor de software e web', image, sameAs: ['https://dev011.netlify.app/']
-  };
-  const graph = [
-    {'@type': 'WebSite', '@id': url('#website'), url: origin.href, name: 'Portfólio de Kauê Lima', inLanguage: 'pt-BR', author: {'@id': person['@id']}},
-    person,
-    {'@type': type, '@id': url(route + '#pagina'), url: url(route), name: title, inLanguage: 'pt-BR',
-      isPartOf: {'@id': url('#website')}, ...(type === 'ProfilePage' ? {mainEntity: {'@id': person['@id']}} : {})}
-  ];
+  html = metadata(html, route, type, url);
   // Some CDN caches can still serve HTML for the former production hostname.
   const canonicalScript = JSON.stringify(url(route));
   const legacyRedirect = '<script>if(location.hostname==="portfolio-kaue-lima.vercel.app")' +
     '{location.replace(' + canonicalScript + '+location.search+location.hash)}</script>';
-  const meta = [
-    ...(origin.hostname === 'kaueink.vercel.app' ? [legacyRedirect] : []),
-    '<link rel="canonical" href="' + xml(url(route)) + '">',
-    '<meta property="og:url" content="' + xml(url(route)) + '">',
-    '<meta property="og:image" content="' + xml(image) + '">',
-    '<meta property="og:image:alt" content="Retrato de Kauê Lima">',
-    '<script type="application/ld+json">' + JSON.stringify({'@context': 'https://schema.org', '@graph': graph}).replaceAll('<', '\\u003c') + '</script>'
-  ];
-  html = html.replace(/<!-- production-metadata -->[\s\S]*?<!-- end-metadata -->/,
-    '<!-- production-metadata -->\n  ' + meta.join('\n  ') + '\n  <!-- end-metadata -->');
+  if (origin.hostname === 'kaueink.vercel.app')
+    html = html.replace('<!-- production-metadata -->', '<!-- production-metadata -->' + legacyRedirect);
+  if (process.argv.includes('--sync-metadata') && !preview && !process.env.SITE_URL) {
+    await writeFile(path.join(source, route, 'index.html'), html);
+  }
   html = html.replace('<base href="/">', '<base href="' + basePath + '">');
   if (preview) html = html.replace('index,follow,max-image-preview:large','noindex,follow');
   await writeFile(filename, await versionPageAssets(html));

@@ -13,12 +13,12 @@
     @font-face {
       font-family: 'Breton';
       src: url('../assets/fonts/Breton.woff2') format('woff2');
-      font-weight: normal; font-style: normal; font-display: block;
+      font-weight: normal; font-style: normal; font-display: swap;
     }
     @font-face {
       font-family: 'other';
       src: url('../assets/fonts/Machine.otf') format('opentype');
-      font-weight: normal; font-style: normal; font-display: block;
+      font-weight: normal; font-style: normal; font-display: swap;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -181,7 +181,7 @@
     }
     .face-year {
       font-family: 'other', sans-serif;
-      font-size: 0.85rem; color: #ff1e00; margin-bottom: 1rem;
+      font-size: 0.85rem; color: #315aff; margin-bottom: 1rem;
     }
     .face-desc {
       font-family: 'Breton', sans-serif;

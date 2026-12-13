@@ -63,7 +63,7 @@
 .ruler { top: calc(50% + (var(--header-space) - var(--footer-space)) / 2); }
 .cube-viewport::after { border-radius: inherit; }
 .face-desc { font-size: clamp(1rem, 1.35vw, 1.3rem); color: #e7e5e3; line-height: 1.5; }
-.face-year { color: #ff8069; }
+.face-year { color: #8dabff; }
 .face-tag { font-size: .75rem; color: #e0dedc; }
 #project-directory button, #project-directory a, .project-visit {
   min-height: 44px; display: inline-flex; align-items: center;
