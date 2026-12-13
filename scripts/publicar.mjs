@@ -70,6 +70,14 @@ for (const [route, type] of pages) {
   if (!route && !preview && verification && basePath === '/') {
     html = html.replace('</head>', '  <meta name="google-site-verification" content="' + verification + '">\n</head>');
   }
+  // Inline the home styles so the mobile hero can paint with the first response.
+  // Preserve the source cascade and resolve stylesheet URLs under the site base.
+  if (!route) {
+    for (const match of html.matchAll(/<link rel="stylesheet" href="(styles\/(?:index|titulo)\.css)(?:\?[^"]*)?">/g)) {
+      const css = await readFile(path.join(source, match[1]), 'utf8');
+      html = html.replace(match[0], () => '<style>' + css.replaceAll('../assets/', 'assets/') + '</style>');
+    }
+  }
   html = html.replace('<base href="/">', '<base href="' + basePath + '">');
   if (preview) html = html.replace('index,follow,max-image-preview:large','noindex,follow');
   await writeFile(filename, await versionPageAssets(html));

@@ -27,19 +27,18 @@
   <meta name="twitter:description" content="Kauê Lima desenvolve sites, lojas virtuais e aplicações web e automatiza processos para empresas. Conheça os projetos e peça um orçamento.">
   <meta name="twitter:image" content="https://kaueink.vercel.app/assets/images/kaue-social.jpg">
   <meta name="twitter:image:alt" content="Kauê Lima — Desenvolvimento web e automações para empresas">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://kaueink.vercel.app/#website","url":"https://kaueink.vercel.app/","name":"Portfólio de Kauê Lima","inLanguage":"pt-BR","author":{"@id":"https://kaueink.vercel.app/#kaue-lima"}},{"@type":"Person","@id":"https://kaueink.vercel.app/#kaue-lima","name":"Kauê Lima","url":"https://kaueink.vercel.app/info/","jobTitle":"Desenvolvedor de software e web","image":"https://kaueink.vercel.app/assets/images/profile/kaue-lima.webp","sameAs":["https://dev011.netlify.app/"],"knowsAbout":["Desenvolvimento web","Automação de processos","React","TypeScript","Next.js","Node.js"]},{"@type":"WebPage","@id":"https://kaueink.vercel.app/#pagina","url":"https://kaueink.vercel.app/","name":"Kauê Lima | Sites, aplicações web e automações para empresas","description":"Kauê Lima desenvolve sites, lojas virtuais e aplicações web e automatiza processos para empresas. Conheça os projetos e peça um orçamento.","inLanguage":"pt-BR","isPartOf":{"@id":"https://kaueink.vercel.app/#website"},"author":{"@id":"https://kaueink.vercel.app/#kaue-lima"},"about":{"@id":"https://kaueink.vercel.app/#kaue-lima"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://kaueink.vercel.app/#website","url":"https://kaueink.vercel.app/","name":"Portfólio de Kauê Lima","inLanguage":"pt-BR","author":{"@id":"https://kaueink.vercel.app/#kaue-lima"}},{"@type":"Person","@id":"https://kaueink.vercel.app/#kaue-lima","name":"Kauê Lima","url":"https://kaueink.vercel.app/info/","jobTitle":"Desenvolvedor de software e web","image":"https://kaueink.vercel.app/assets/optimized/portrait.webp","sameAs":["https://dev011.netlify.app/"],"knowsAbout":["Desenvolvimento web","Automação de processos","React","TypeScript","Next.js","Node.js"]},{"@type":"WebPage","@id":"https://kaueink.vercel.app/#pagina","url":"https://kaueink.vercel.app/","name":"Kauê Lima | Sites, aplicações web e automações para empresas","description":"Kauê Lima desenvolve sites, lojas virtuais e aplicações web e automatiza processos para empresas. Conheça os projetos e peça um orçamento.","inLanguage":"pt-BR","isPartOf":{"@id":"https://kaueink.vercel.app/#website"},"author":{"@id":"https://kaueink.vercel.app/#kaue-lima"},"about":{"@id":"https://kaueink.vercel.app/#kaue-lima"}}]}</script>
   <!-- end-metadata -->
   <meta name="theme-color" content="#0a0a0a">
   <link rel="icon" type="image/x-icon" href="assets/favicon/favicon.ico">
 
-  <link rel="preload" href="assets/fonts/Breton.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/Machine.otf" as="font" type="font/otf" crossorigin>
-  <link rel="preload" href="assets/images/hero%20sequence/0130.jpg?v=20260416-r2" as="image" fetchpriority="high" media="(prefers-reduced-motion: reduce)">
-
-  <link rel="preload" as="image" href="assets/images/hero%20sequence/motion.webp" media="(prefers-reduced-motion: no-preference)">
+  <script>if (matchMedia('(max-width: 768px)').matches) document.documentElement.classList.add('direct-hero')</script>
+  <link rel="preload" as="image" href="assets/live-ink/still.webp" fetchpriority="high">
+  <link rel="preload" href="assets/optimized/Breton.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/optimized/Machine.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles/index.css?v=20260423-r12">
 <style>
-    @font-face { font-family: Inter; src: url('assets/fonts/Inter.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+    @font-face { font-family: Inter; src: url('assets/optimized/Inter.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
     :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
     @media(max-width:768px) { .hero-bar .hero-bar-right {display:flex; gap:1.1rem; margin:auto} .hero-bar .hero-bar-center {display:none} }
   </style><link rel="stylesheet" href="styles/titulo.css">
@@ -53,7 +52,7 @@
     <div class="preloader-content" id="preloader-content">
       <div id="preloader-logo">K</div>
       <span id="preloader-luke">auê</span>
-      <span id="preloader-baffait"> Lima</span>
+      <span id="preloader-baffait">&nbsp;Lima</span>
       <span id="preloader-dot">.</span>
     </div>
   </div>
@@ -108,7 +107,7 @@
         <a class="chr-hover" data-chr="Sobre" href="info/" data-page-link="info" aria-label="Sobre o portfólio">Sobre</a>
       </div>
       <div class="about-photo-wrap" id="about-photo-wrap">
-        <img class="about-photo" fetchpriority="low" src="assets/images/profile/kaue-lima.webp" alt="Kauê Lima" decoding="async" width="1086" height="1448" data-profile="portrait">
+        <img class="about-photo" loading="lazy" fetchpriority="low" src="assets/optimized/portrait.webp" alt="Kauê Lima" decoding="async" width="864" height="1152" data-profile="portrait">
       </div>
     </div>
 
@@ -174,7 +173,7 @@
       </div>
 
       <div class="contact-frame" id="contact-frame">
-        <img class="contact-frame-img" id="contact-frame-img" src="assets/images/art/Untitled2.webp" alt="" loading="lazy" decoding="async">
+        <img class="contact-frame-img" id="contact-frame-img" src="assets/optimized/art2.webp" alt="" loading="lazy" decoding="async">
         <span class="frame-corner tl"></span>
         <span class="frame-corner tr"></span>
         <span class="frame-corner bl"></span>
@@ -186,7 +185,7 @@
       </div>
 
       <div class="contact-frame" id="contact-frame-2">
-        <img class="contact-frame-img" id="contact-frame-img-2" src="assets/images/art/Untitled1.webp" alt="" loading="lazy" decoding="async">
+        <img class="contact-frame-img" id="contact-frame-img-2" src="assets/optimized/art1.webp" alt="" loading="lazy" decoding="async">
         <span class="frame-corner tl"></span>
         <span class="frame-corner tr"></span>
         <span class="frame-corner bl"></span>

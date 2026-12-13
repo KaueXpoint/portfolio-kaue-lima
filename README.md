@@ -35,3 +35,9 @@ A página de serviços contém as descrições e as perguntas que o build transf
 O guia opcional `llms.txt` aponta para o conteúdo público. O arquivo de nome hexadecimal na raiz é a prova pública de controle do domínio para o IndexNow. O Google usa o sitemap anunciado em `robots.txt`. Acompanhe a indexação no Search Console da propriedade de produção.
 
 Para a propriedade de prefixo de URL do Google Search Console, use `https://kaueink.vercel.app/`. O build aceita a variável `GOOGLE_SITE_VERIFICATION` com o valor de `content` fornecido pelo Google. A tag vai no HTML inicial da página principal, fora de prévias e subdiretórios. Mantenha a variável após a confirmação de propriedade.
+
+## Carregamento no celular
+
+Até 768 px de largura, o nome, o fundo e os links aparecem na primeira tela, com uma entrada curta e sem bloquear a rolagem. A versão de desktop mantém a abertura em etapas. A imagem estática aparece enquanto o WebGL inicia e permanece quando o visitante prefere movimento reduzido. A resolução do efeito se adapta ao tempo dos quadros.
+
+Os arquivos em `dist/assets/optimized/` são versões para a web das fontes, do retrato e das imagens originais. A sequência em retrato contém os mesmos 48 quadros da prévia horizontal, recortados com foco em 63% da largura. A imagem em alta resolução é carregada quando a rolagem para. Ao trocar um recurso com cache longo, use outro nome de arquivo e atualize suas referências.
