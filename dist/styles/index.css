@@ -516,8 +516,7 @@ a.chr-hover {
 }
 
 .about-text .word,
-.about-sub .word,
-.about-version .word {
+.about-sub .word {
   display: inline-block;
   opacity: 0;
   filter: blur(8px);
@@ -526,8 +525,7 @@ a.chr-hover {
 
 @media (hover: none) and (pointer: coarse) {
   .about-text .word,
-  .about-sub .word,
-  .about-version .word {
+  .about-sub .word {
     filter: none;
   }
 }
@@ -557,19 +555,6 @@ a.chr-hover {
   margin-left: 20%;
 }
 
-.about-version {
-  position: relative;
-  z-index: 20;
-  width: 66.6%;
-  margin-top: 16vh;
-  text-align: right;
-  font-family: 'Breton', sans-serif;
-  font-size: clamp(1.8rem, 3.6vw, 3.4rem);
-  line-height: 1.45;
-  letter-spacing: -0.01em;
-  color: #f0f0f0;
-}
-
 
 .projects {
   position: relative;
@@ -588,7 +573,7 @@ a.chr-hover {
 .projects-list {
   position: sticky;
   top: 0;
-  height: 100vh;
+  min-height: 100vh;
   width: 45%;
   display: flex;
   flex-direction: column;
@@ -779,6 +764,8 @@ a.chr-hover {
 
 .about-photo {
   width: min(55vw, 780px);
+  aspect-ratio: 5 / 6;
+  object-position: 50% 22%;
   height: auto;
   object-fit: cover;
   display: block;
@@ -890,6 +877,8 @@ a.chr-hover {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+.detail-year:empty { display: none; }
 
 .detail-year {
   font-family: 'Inter', sans-serif;
@@ -1696,11 +1685,6 @@ a.chr-hover {
     margin-left: 0;
   }
 
-  .about-version {
-    width: 100%;
-    margin-top: 8vh;
-  }
-
   .about-photo-wrap {
     position: relative;
     right: auto;
@@ -1726,6 +1710,7 @@ a.chr-hover {
   }
 
   .projects-list {
+    min-height: 0;
     position: relative;
     top: auto;
     width: 100%;

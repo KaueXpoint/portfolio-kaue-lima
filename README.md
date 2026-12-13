@@ -1,6 +1,6 @@
 # Portfólio em movimento
 
-Portfólio estático em português com quatro páginas. A implementação parte da captura fornecida no Google Drive e dos recursos públicos do portfólio de [Luke Baffait](https://lukebaffait.fr/). O perfil e o retrato vêm do [Dev011](https://dev011.netlify.app/). A coleção apresenta o site da Minoda Contabilidade e os projetos publicados no [acervo Unico Web](https://www.unicoweb.com.br/portfolio), identificados pela origem.
+Portfólio estático em português com quatro páginas. A implementação parte da captura fornecida no Google Drive e dos recursos públicos do portfólio de [Luke Baffait](https://lukebaffait.fr/). O perfil e o retrato vêm do [Dev011](https://dev011.netlify.app/). Kauê Lima é o responsável pelos 43 projetos. Os links e as capas dos 42 trabalhos além da Minoda Contabilidade vieram do [acervo Unico Web](https://www.unicoweb.com.br/portfolio).
 
 ## Abrir no computador
 
