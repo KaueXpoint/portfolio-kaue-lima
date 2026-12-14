@@ -44,6 +44,8 @@
       var isLeft = pIdx % 2 === 0;
       var content = document.getElementById('project-face').content.cloneNode(true);
       var face = content.querySelector('.face-content');
+      face.href = proj.link;
+      face.setAttribute('aria-label', 'Visitar site · ' + proj.title);
       face.classList.add(isLeft ? 'layout-left' : 'layout-right');
       face.querySelector('.face-name').textContent = proj.title;
       face.querySelectorAll('img').forEach(function (img) { img.src = proj.cover; });
@@ -288,12 +290,14 @@
         touchLastY = null;
         return;
       }
+      dragged = false;
       touchLastY = e.touches[0].clientY;
       cancelSnap();
     }, { passive: true });
     onCubeInput('touchmove', function(e) {
       if (touchLastY === null || e.touches.length !== 1 || !e.cancelable) return;
       e.preventDefault();
+      dragged = true;
       var y = e.touches[0].clientY;
       var delta = touchLastY - y;
       touchLastY = y;
@@ -309,6 +313,12 @@
 
     var isDragging = false;
     var dragLastY = 0;
+    var dragStartY = 0;
+    var dragged = false;
+    // A swipe must never follow the link on the face beneath the pointer.
+    cube.addEventListener('click', function(e) {
+      if (dragged && e.detail > 0) e.preventDefault();
+    });
     function stopDrag() {
       if (!isDragging) return;
       isDragging = false;
@@ -317,7 +327,9 @@
       snapTimer = setTimeout(snapToNearest, 120);
     }
     onCubeInput('mousedown', function(e) {
-      if (e.button !== 0 || e.target.closest('a, button')) return;
+      if (e.button !== 0 || e.target.closest('a:not(.face-content), button')) return;
+      dragged = false;
+      dragStartY = e.clientY;
       isDragging = true;
       dragLastY = e.clientY;
       cancelSnap();
@@ -327,6 +339,7 @@
     onCubeInput('mousemove', function(e) {
       if (!isDragging) return;
       if (!(e.buttons & 1)) { stopDrag(); return; }
+      if (Math.abs(dragStartY - e.clientY) > 5) dragged = true;
       var delta = dragLastY - e.clientY;
       dragLastY = e.clientY;
       rawAngle += delta * 0.5;

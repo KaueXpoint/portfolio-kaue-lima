@@ -1,6 +1,6 @@
 # Portfólio em movimento
 
-Portfólio estático em português com cinco páginas. A implementação parte da captura fornecida no Google Drive e dos recursos públicos do portfólio de [Luke Baffait](https://lukebaffait.fr/). O perfil e o retrato vêm do [Dev011](https://dev011.netlify.app/). Kauê Lima é o responsável pelos 43 projetos. Os links e as capas dos 42 trabalhos além da Minoda Contabilidade vieram do [acervo Unico Web](https://www.unicoweb.com.br/portfolio).
+Portfólio estático em português com cinco páginas. A implementação parte da captura fornecida no Google Drive e dos recursos públicos do portfólio de [Luke Baffait](https://lukebaffait.fr/). O perfil e o retrato vêm do [Dev011](https://dev011.netlify.app/). A seleção de trabalhos de Kauê Lima usa links diretos para os sites apresentados.
 
 ## Abrir no computador
 
@@ -30,7 +30,7 @@ O mapa para o Google Search Console está em [sitemap.xml](https://kaueink.verce
 
 ## Busca e compartilhamento
 
-A página de serviços contém as descrições e as perguntas que o build transforma em dados estruturados. O índice de projetos usa `dist/portfolio.js`. Mantenha os links do índice HTML alinhados com os projetos. Depois de editar, execute `node scripts/publicar.mjs --sync-metadata` para sincronizar os metadados das páginas de origem e `node scripts/verificar.mjs` para testar a saída de produção.
+A página de serviços contém as descrições e as perguntas que o build transforma em dados estruturados. O índice de projetos usa `dist/portfolio.js`. O build usa os mesmos destinos na galeria, no índice e na versão sem JavaScript. Depois de editar, execute `node scripts/publicar.mjs --sync-metadata` para sincronizar os metadados das páginas de origem e `node scripts/verificar.mjs` para testar a saída de produção.
 
 O guia opcional `llms.txt` aponta para o conteúdo público. O arquivo de nome hexadecimal na raiz é a prova pública de controle do domínio para o IndexNow. O Google usa o sitemap anunciado em `robots.txt`. Acompanhe a indexação no Search Console da propriedade de produção.
 

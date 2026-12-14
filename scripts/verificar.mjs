@@ -30,9 +30,18 @@ for (const [route, type] of pages) {
   }
   if (route === 'works/') {
     const items = page.mainEntity.itemListElement;
-    assert.equal(items.length, html.split('id="project-directory"').pop().split('</section>')[0].match(/<li><a /g).length);
+    const lists = [...html.matchAll(/<ul data-project-links>(.*?)<\/ul>/gs)];
+    assert.equal(lists.length, 2);
+    const destinations = items.map(({item}) => item.url);
+    assert.equal(new Set(destinations.map(link => new URL(link).href)).size, items.length);
+    for (const [,list] of lists) {
+      const links = [...list.matchAll(/<li><a href="([^"]+)"/g)].map(m => m[1].replaceAll('&amp;', '&'));
+      assert.deepEqual(links, destinations);
+    }
     for (const {item} of items) {
-      assert.ok(html.includes('href="'+item.url.replaceAll('&','&amp;')+'"'));
+      const target = new URL(item.url);
+      assert.equal(target.protocol, 'https:');
+      assert.doesNotMatch(target.hostname, /(^|\.)(unicoweb\.com\.br|portfolio-unico-five\.vercel\.app)\.?$/i, item.name);
       await access(new URL(item.image.slice(root.length),built));
     }
   }
