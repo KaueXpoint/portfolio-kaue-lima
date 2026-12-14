@@ -296,6 +296,7 @@
   }
 }
 
+.project-visit[hidden] { display: none; }
 .project-visit {
   position: fixed;
   z-index: 100;
