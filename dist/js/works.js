@@ -17,19 +17,27 @@
       return ((r % TOTAL) + TOTAL) % TOTAL;
     }
 
+    var faceTurn = null;
     function measureCube() {
       var vp = document.getElementById('cube-viewport');
       halfH = vp.offsetHeight / 2;
-      for (var i = 0; i < 4; i++) {
-        faces[i].style.transform = 'rotateX(' + BASE_ANGLES[i] + 'deg) translateZ(' + halfH + 'px)';
-      }
+      faceTurn = null;
       setCubeAngle(displayAngle);
       layoutRulers();
       requestRender();
     }
 
     function setCubeAngle(deg) {
-      cube.style.transform = 'translateZ(' + (-halfH) + 'px) rotateX(' + deg + 'deg)';
+      // Keep the parent away from 90° where browsers can miss taps on its children.
+      const turn = Math.round(deg / 90);
+      if (faceTurn !== turn) {
+        faceTurn = turn;
+        for (let i = 0; i < faces.length; i++) {
+          const angle = BASE_ANGLES[frontFace(turn - i)];
+          faces[i].style.transform = 'rotateX(' + angle + 'deg) translateZ(' + halfH + 'px)';
+        }
+      }
+      cube.style.transform = 'translateZ(' + (-halfH) + 'px) rotateX(' + (deg - turn * 90) + 'deg)';
     }
 
 
@@ -44,8 +52,19 @@
       var isLeft = pIdx % 2 === 0;
       var content = document.getElementById('project-face').content.cloneNode(true);
       var face = content.querySelector('.face-content');
-      face.href = proj.link;
-      face.setAttribute('aria-label', 'Visitar site · ' + proj.title);
+      if (proj.link) {
+        const link = document.createElement('a');
+        link.className = face.className;
+        link.href = proj.link;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.draggable = false;
+        link.tabIndex = -1;
+        link.setAttribute('aria-label', 'Visitar site · ' + proj.title);
+        link.append(...face.childNodes);
+        face.replaceWith(link);
+        face = link;
+      }
       face.classList.add(isLeft ? 'layout-left' : 'layout-right');
       face.querySelector('.face-name').textContent = proj.title;
       face.querySelectorAll('img').forEach(function (img) { img.src = proj.cover; });
@@ -71,6 +90,9 @@
         projectVisit.href = selected.link;
         projectVisit.textContent = selected.linkLabel || 'Visitar site';
         projectVisit.setAttribute('aria-label', projectVisit.textContent + ' · ' + selected.title);
+      } else {
+        projectVisit.removeAttribute('href');
+        projectVisit.removeAttribute('aria-label');
       }
       for (var offset = -1; offset <= 2; offset++) {
         populateFace(frontFace(r + offset), wrapProject(r + offset));
@@ -264,6 +286,23 @@
 
     
     const projectDirectory = document.getElementById('project-directory');
+
+    // Projects without public URLs can still be viewed from the directory.
+    projectDirectory.querySelectorAll('[data-project-id]').forEach(entry => {
+      const index = PROJECTS.findIndex(project => project.id === entry.dataset.projectId);
+      if (index < 0) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = entry.textContent;
+      button.setAttribute('aria-label', 'Ver na galeria · ' + entry.textContent);
+      button.addEventListener('click', () => {
+        cancelSnap();
+        projectDirectory.hidePopover();
+        displayAngle = rawAngle = -index * 90;
+        requestRender();
+      });
+      entry.replaceWith(button);
+    });
 
     function onCubeInput(type, handler, options) {
       document.addEventListener(type, event => {

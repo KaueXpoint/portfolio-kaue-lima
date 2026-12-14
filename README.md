@@ -1,6 +1,6 @@
 # Portfólio em movimento
 
-Portfólio estático em português com cinco páginas. A implementação parte da captura fornecida no Google Drive e dos recursos públicos do portfólio de [Luke Baffait](https://lukebaffait.fr/). O perfil e o retrato vêm do [Dev011](https://dev011.netlify.app/). A seleção de trabalhos de Kauê Lima usa links diretos para os sites apresentados.
+Portfólio estático em português com cinco páginas. A implementação parte da captura fornecida no Google Drive e dos recursos públicos do portfólio de [Luke Baffait](https://lukebaffait.fr/). O perfil e o retrato vêm do [Dev011](https://dev011.netlify.app/). Os trabalhos de Kauê Lima com endereço público têm links diretos. Para exibir um projeto somente na galeria e no índice, omita os campos `link` e `linkLabel`.
 
 ## Abrir no computador
 

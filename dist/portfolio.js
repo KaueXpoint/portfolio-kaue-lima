@@ -500,6 +500,17 @@ window.PORTFOLIO = {
       "destaque": false
     },
     {
+      "id": "d22a743f-f49b-40d7-b94e-4343e3c24dc2",
+      "title": "ÚNICO STUDIO",
+      "category": "ACERVO · EXPERIÊNCIAS & APPS",
+      "year": "",
+      "desc": "Visual Identity & Strategy of Elite — o manifesto digital do estúdio ÚNICO.",
+      "tags": [],
+      "cover": "assets/images/selecionados/d22a743f-f49b-40d7-b94e-4343e3c24dc2.webp",
+      "autor": "Kauê Lima",
+      "destaque": false
+    },
+    {
       "id": "2b2f8d1f-4246-4c8d-a892-98ad9ae235f2",
       "title": "DUOLINGO GLITCH",
       "category": "ACERVO · EXPERIÊNCIAS & APPS",
@@ -626,6 +637,50 @@ window.PORTFOLIO = {
       "cover": "assets/images/selecionados/06360966-4249-4a3d-ae32-a287072a99f7.webp",
       "link": "https://derek-arkano.vercel.app",
       "linkLabel": "Visitar site",
+      "autor": "Kauê Lima",
+      "destaque": false
+    },
+    {
+      "id": "6015d762-4b46-4448-b217-dfb342c1f902",
+      "title": "CROCHE777 LOJA VIRTUAL",
+      "category": "Loja virtual",
+      "year": "",
+      "desc": "Loja virtual da Crochê 777.",
+      "tags": [],
+      "cover": "assets/images/selecionados/6015d762-4b46-4448-b217-dfb342c1f902.webp",
+      "autor": "Kauê Lima",
+      "destaque": false
+    },
+    {
+      "id": "60a5a4b4-6f92-488d-a36c-65311f474dbd",
+      "title": "CLAYVER WEBSITE",
+      "category": "Site",
+      "year": "",
+      "desc": "Desenvolvimento do site de Clayver.",
+      "tags": [],
+      "cover": "assets/images/selecionados/60a5a4b4-6f92-488d-a36c-65311f474dbd.webp",
+      "autor": "Kauê Lima",
+      "destaque": false
+    },
+    {
+      "id": "2d710526-b79e-48b7-8d41-2a3313bfabcc",
+      "title": "YURI MEIRELLES / LP",
+      "category": "Site",
+      "year": "",
+      "desc": "Criação de conteúdo e posts para Yuri Meirelles.",
+      "tags": [],
+      "cover": "assets/images/selecionados/2d710526-b79e-48b7-8d41-2a3313bfabcc.webp",
+      "autor": "Kauê Lima",
+      "destaque": false
+    },
+    {
+      "id": "1299bb69-79a6-4003-8cf7-0589fc341f98",
+      "title": "YGOR BUENO / LP",
+      "category": "Site",
+      "year": "",
+      "desc": "Landing page do Glow Up, produto de Ygor Bueno.",
+      "tags": [],
+      "cover": "assets/images/selecionados/1299bb69-79a6-4003-8cf7-0589fc341f98.webp",
       "autor": "Kauê Lima",
       "destaque": false
     }

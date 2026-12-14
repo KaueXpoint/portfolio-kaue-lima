@@ -40,13 +40,15 @@ export function metadata(html, route, type, url) {
       url:profile.redes.find(item => item.nome === 'WhatsApp').url, availableLanguage:language};
   }
   if (type === 'CollectionPage') {
-    const links = profile.projetos.map(({title, link}) =>
-      '  <li><a href="' + escape(link) + '" target="_blank" rel="noopener noreferrer">' + escape(title) + '</a></li>'
+    const links = profile.projetos.map(({id, title, link}) => link ?
+      '  <li><a href="' + escape(link) + '" target="_blank" rel="noopener noreferrer">' + escape(title) + '</a></li>' :
+      '  <li><span data-project-id="' + escape(id) + '">' + escape(title) + '</span></li>'
     ).join('\n');
     html = html.replace(/<ul data-project-links>[\s\S]*?<\/ul>/g,
       () => '<ul data-project-links>\n' + links + '\n</ul>');
-    html = html.replace(/(<a class="project-visit" id="project-visit" href=")[^"]*"/,
-      (_, start) => start + escape(profile.projetos[0].link) + '"');
+    const firstLink = profile.projetos[0].link;
+    html = html.replace(/(<a class="project-visit" id="project-visit")(?: href="[^"]*"| hidden)?/,
+      (_, start) => start + (firstLink ? ' href="' + escape(firstLink) + '"' : ' hidden'));
     page.mainEntity = {
       '@type': 'ItemList', name: 'Índice de projetos', numberOfItems: profile.projetos.length,
       itemListElement: profile.projetos.map((project, i) => ({

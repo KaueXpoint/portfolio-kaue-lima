@@ -32,17 +32,21 @@ for (const [route, type] of pages) {
     const items = page.mainEntity.itemListElement;
     const lists = [...html.matchAll(/<ul data-project-links>(.*?)<\/ul>/gs)];
     assert.equal(lists.length, 2);
-    const destinations = items.map(({item}) => item.url);
-    assert.equal(new Set(destinations.map(link => new URL(link).href)).size, items.length);
+    const destinations = items.map(({item}) => item.url).filter(url => url !== undefined);
+    assert.equal(new Set(destinations.map(link => new URL(link).href)).size, destinations.length);
     for (const [,list] of lists) {
       const links = [...list.matchAll(/<li><a href="([^"]+)"/g)].map(m => m[1].replaceAll('&amp;', '&'));
       assert.deepEqual(links, destinations);
+      const previews = [...list.matchAll(/<li><span data-project-id="[^"]+">([^<]+)<\/span><\/li>/g)];
+      assert.deepEqual(previews.map(m => m[1].replaceAll('&amp;', '&')),
+        items.filter(({item}) => !('url' in item)).map(({item}) => item.name));
     }
     for (const {item} of items) {
+      await access(new URL(item.image.slice(root.length),built));
+      if (!('url' in item)) continue;
       const target = new URL(item.url);
       assert.equal(target.protocol, 'https:');
       assert.doesNotMatch(target.hostname, /(^|\.)(unicoweb\.com\.br|portfolio-unico-five\.vercel\.app)\.?$/i, item.name);
-      await access(new URL(item.image.slice(root.length),built));
     }
   }
   if (route === 'servicos/') {
